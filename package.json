@@ -1,0 +1,24 @@
+{
+  "name": "workplace-rating-system",
+  "version": "1.0.0",
+  "description": "מערכת דירוגים למקומות עבודה - הצבעה על עובדים מצטיינים",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js"
+  },
+  "keywords": ["rating", "workplace", "survey", "voting"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^9.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-session": "^1.18.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}

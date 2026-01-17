@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת דירוג עובדים מצטיינים</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- דף התחברות -->
+    <div id="login-page" class="page active">
+      <div class="login-container">
+        <div class="login-box">
+          <div class="login-header">
+            <div class="logo">⭐</div>
+            <h1>מערכת דירוג עובדים</h1>
+            <p>הצבעה שנתית על עובדים מצטיינים</p>
+          </div>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="email">אימייל</label>
+              <input type="email" id="email" name="email" required placeholder="הזן אימייל">
+            </div>
+            <div class="form-group">
+              <label for="password">סיסמה</label>
+              <input type="password" id="password" name="password" required placeholder="הזן סיסמה">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">התחבר</button>
+            <div id="login-error" class="error-message"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- דף ראשי אחרי התחברות -->
+    <div id="main-page" class="page">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="header-content">
+          <div class="header-right">
+            <span class="logo-small">⭐</span>
+            <h2>מערכת דירוג עובדים</h2>
+          </div>
+          <div class="header-left">
+            <span id="user-info" class="user-info"></span>
+            <button id="logout-btn" class="btn btn-outline">התנתק</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="main-nav">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          לוח בקרה
+        </button>
+        <button class="nav-btn" data-view="voting">
+          <span class="nav-icon">🗳️</span>
+          הצבעה
+        </button>
+        <button class="nav-btn manager-only" data-view="surveys">
+          <span class="nav-icon">📋</span>
+          ניהול סקרים
+        </button>
+        <button class="nav-btn manager-only" data-view="results">
+          <span class="nav-icon">🏆</span>
+          תוצאות
+        </button>
+        <button class="nav-btn admin-only" data-view="users">
+          <span class="nav-icon">👥</span>
+          ניהול משתמשים
+        </button>
+        <button class="nav-btn admin-only" data-view="system">
+          <span class="nav-icon">⚙️</span>
+          ניהול מערכת
+        </button>
+      </nav>
+
+      <!-- Content Area -->
+      <main class="main-content">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view active">
+          <div class="view-header">
+            <h2>ברוכים הבאים למערכת דירוג העובדים</h2>
+          </div>
+          <div class="dashboard-cards">
+            <div class="card stat-card">
+              <div class="stat-icon">📋</div>
+              <div class="stat-info">
+                <h3 id="active-surveys-count">0</h3>
+                <p>סקרים פעילים</p>
+              </div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <h3 id="my-votes-count">0</h3>
+                <p>הצבעות שלי</p>
+              </div>
+            </div>
+          </div>
+          <div id="active-surveys-dashboard" class="section">
+            <h3>סקרים פעילים להצבעה</h3>
+            <div id="active-surveys-list" class="surveys-grid"></div>
+          </div>
+        </div>
+
+        <!-- Voting View -->
+        <div id="voting-view" class="view">
+          <div class="view-header">
+            <h2>🗳️ הצבעה על עובדים מצטיינים</h2>
+          </div>
+          <div id="voting-surveys-list" class="surveys-list"></div>
+          <div id="voting-area" class="voting-area hidden">
+            <div id="survey-info" class="survey-info"></div>
+            <div id="categories-voting" class="categories-voting"></div>
+          </div>
+        </div>
+
+        <!-- Surveys Management View (Manager) -->
+        <div id="surveys-view" class="view">
+          <div class="view-header">
+            <h2>📋 ניהול סקרים</h2>
+            <button id="create-survey-btn" class="btn btn-primary">+ סקר חדש</button>
+          </div>
+          <div id="surveys-table-container" class="table-container"></div>
+        </div>
+
+        <!-- Results View (Manager) -->
+        <div id="results-view" class="view">
+          <div class="view-header">
+            <h2>🏆 תוצאות סקרים</h2>
+          </div>
+          <div id="results-survey-select" class="form-group">
+            <label>בחר סקר:</label>
+            <select id="results-survey-dropdown"></select>
+          </div>
+          <div id="results-content" class="results-content"></div>
+        </div>
+
+        <!-- Users Management View (Admin) -->
+        <div id="users-view" class="view">
+          <div class="view-header">
+            <h2>👥 ניהול משתמשים</h2>
+            <button id="create-user-btn" class="btn btn-primary">+ משתמש חדש</button>
+          </div>
+          <div id="users-table-container" class="table-container"></div>
+        </div>
+
+        <!-- System View (Admin) -->
+        <div id="system-view" class="view">
+          <div class="view-header">
+            <h2>⚙️ ניהול מערכת</h2>
+          </div>
+          <div class="system-stats">
+            <div class="card">
+              <h3>סטטיסטיקות מערכת</h3>
+              <div id="system-stats-content"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal" class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title"></h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div id="modal-content" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
