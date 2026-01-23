@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="הבלוג של עומר אוקון - טיפים ומאמרים בנושא תוכן ובניית אתרים">
+    <title>בלוג | עומר אוקון</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">עומר אוקון</a>
+            <button class="nav-toggle" id="navToggle" aria-label="תפריט">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">בית</a></li>
+                <li><a href="index.html#about">אודות</a></li>
+                <li><a href="index.html#services">שירותים</a></li>
+                <li><a href="blog.html" class="active">בלוג</a></li>
+                <li><a href="index.html#contact" class="btn-nav">צור קשר</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Blog Header -->
+    <section class="blog-header">
+        <div class="container">
+            <h1>הבלוג</h1>
+            <p>טיפים, מאמרים ותובנות מעולם התוכן ובניית האתרים</p>
+        </div>
+    </section>
+
+    <!-- Blog Posts -->
+    <section class="blog-section">
+        <div class="container">
+            <div class="blog-grid" id="blogGrid">
+                <!-- Posts will be loaded dynamically -->
+            </div>
+            <div class="no-posts" id="noPosts" style="display: none;">
+                <p>אין עדיין פוסטים בבלוג. בקרוב יתווספו תכנים חדשים!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Single Post View (Hidden by default) -->
+    <section class="single-post" id="singlePost" style="display: none;">
+        <div class="container">
+            <a href="#" class="back-to-blog" id="backToBlog">→ חזרה לבלוג</a>
+            <article class="post-content" id="postContent">
+                <!-- Single post content will be loaded here -->
+            </article>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2025 עומר אוקון. כל הזכויות שמורות.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="blog.js"></script>
+</body>
+</html>

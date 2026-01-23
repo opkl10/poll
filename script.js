@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initSmoothScroll();
     initScrollReveal();
     initContactForm();
+    loadDynamicContent();
+    initAdminButton();
 });
 
 // ========================================
@@ -231,3 +233,116 @@ function updateActiveNavLink() {
 
 // Initialize active link tracking
 updateActiveNavLink();
+
+// ========================================
+// Load Dynamic Content from localStorage
+// ========================================
+function loadDynamicContent() {
+    loadSiteContent();
+    loadServicesContent();
+    loadPortfolioContent();
+    loadContactContent();
+}
+
+function loadSiteContent() {
+    const content = localStorage.getItem('siteContent');
+    if (!content) return;
+
+    const data = JSON.parse(content);
+
+    // Update Hero section
+    const heroH1 = document.querySelector('.hero h1');
+    if (heroH1 && data.heroTitle1) {
+        heroH1.innerHTML = `${data.heroTitle1}<br><span class="highlight">${data.heroTitle2 || ''}</span>`;
+    }
+
+    const heroText = document.querySelector('.hero-text');
+    if (heroText && data.heroText) {
+        heroText.textContent = data.heroText;
+    }
+
+    // Update About section
+    const aboutParagraphs = document.querySelectorAll('.about-text p');
+    if (aboutParagraphs.length >= 3) {
+        if (data.aboutP1) aboutParagraphs[0].textContent = data.aboutP1;
+        if (data.aboutP2) aboutParagraphs[1].textContent = data.aboutP2;
+        if (data.aboutP3) aboutParagraphs[2].textContent = data.aboutP3;
+    }
+}
+
+function loadServicesContent() {
+    const services = localStorage.getItem('services');
+    if (!services) return;
+
+    const data = JSON.parse(services);
+    const container = document.querySelector('.services-grid');
+    if (!container) return;
+
+    container.innerHTML = data.map(service => `
+        <div class="service-card">
+            <div class="service-icon">${service.icon}</div>
+            <h3>${service.title}</h3>
+            <p>${service.description}</p>
+        </div>
+    `).join('');
+}
+
+function loadPortfolioContent() {
+    const portfolio = localStorage.getItem('portfolio');
+    if (!portfolio) return;
+
+    const data = JSON.parse(portfolio);
+    const container = document.querySelector('.portfolio-grid');
+    if (!container) return;
+
+    container.innerHTML = data.map(project => `
+        <div class="portfolio-item" ${project.link ? `onclick="window.open('${project.link}', '_blank')"` : ''}>
+            <div class="portfolio-overlay" style="background: ${project.color}">
+                <h3>${project.title}</h3>
+                <p>${project.description}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+function loadContactContent() {
+    const info = localStorage.getItem('contactInfo');
+    if (!info) return;
+
+    const data = JSON.parse(info);
+
+    const contactTitle = document.querySelector('.contact-info h3');
+    if (contactTitle && data.title) {
+        contactTitle.textContent = data.title;
+    }
+
+    const contactText = document.querySelector('.contact-info > p');
+    if (contactText && data.text) {
+        contactText.textContent = data.text;
+    }
+
+    const contactItems = document.querySelectorAll('.contact-item span:last-child');
+    if (contactItems.length >= 2) {
+        if (data.email) contactItems[0].textContent = data.email;
+        if (data.phone) contactItems[1].textContent = data.phone;
+    }
+}
+
+// ========================================
+// Admin Button (only for logged-in admins)
+// ========================================
+function initAdminButton() {
+    // Check if user is logged in as admin
+    if (typeof isAdmin === 'function' && isAdmin()) {
+        const navLinks = document.getElementById('navLinks');
+        if (navLinks) {
+            // Add admin link before the last item (contact button)
+            const adminLi = document.createElement('li');
+            adminLi.innerHTML = '<a href="admin.html" class="admin-link">ניהול</a>';
+
+            // Insert before the contact button
+            const contactLi = navLinks.querySelector('li:last-child');
+            navLinks.insertBefore(adminLi, contactLi);
+        }
+    }
+}
