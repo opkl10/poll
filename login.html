@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>התחברות | עומר אוקון</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">עומר אוקון</a>
+                <p>ניהול האתר</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form">
+                <h2>התחברות</h2>
+                <div class="form-group">
+                    <label>שם משתמש</label>
+                    <input type="text" name="username" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>סיסמה</label>
+                    <input type="password" name="password" id="loginPassword" required>
+                </div>
+                <div class="form-error" id="loginError"></div>
+                <button type="submit" class="btn btn-primary btn-full">התחבר</button>
+                <p class="auth-switch">אין לך חשבון? <a href="#" id="showRegister">הרשמה</a></p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <h2>יצירת חשבון מנהל</h2>
+                <div class="form-group">
+                    <label>שם מלא</label>
+                    <input type="text" name="fullName" id="regFullName" required>
+                </div>
+                <div class="form-group">
+                    <label>שם משתמש</label>
+                    <input type="text" name="username" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>אימייל</label>
+                    <input type="email" name="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>סיסמה</label>
+                    <input type="password" name="password" id="regPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>אימות סיסמה</label>
+                    <input type="password" name="confirmPassword" id="regConfirmPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>קוד מנהל (לאימות)</label>
+                    <input type="text" name="adminCode" id="regAdminCode" required placeholder="קוד סודי ליצירת מנהל">
+                </div>
+                <div class="form-error" id="registerError"></div>
+                <button type="submit" class="btn btn-primary btn-full">צור חשבון</button>
+                <p class="auth-switch">כבר יש לך חשבון? <a href="#" id="showLogin">התחברות</a></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>

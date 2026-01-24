@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פאנל ניהול | עומר אוקון</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <div class="admin-header-content">
+                <div class="admin-title">
+                    <h1>פאנל ניהול</h1>
+                    <span class="admin-welcome" id="adminWelcome"></span>
+                </div>
+                <div class="admin-actions">
+                    <a href="index.html" class="btn btn-secondary" target="_blank">צפייה באתר</a>
+                    <a href="blog.html" class="btn btn-secondary" target="_blank">צפייה בבלוג</a>
+                    <button type="button" class="btn btn-logout" id="logoutBtn" onclick="handleLogout()">התנתק</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Navigation -->
+    <nav class="admin-nav">
+        <div class="container">
+            <ul class="admin-tabs" id="adminTabs">
+                <li><a href="#" class="tab-link active" data-tab="settings">הגדרות כלליות</a></li>
+                <li><a href="#" class="tab-link" data-tab="site">תוכן האתר</a></li>
+                <li><a href="#" class="tab-link" data-tab="services">שירותים</a></li>
+                <li><a href="#" class="tab-link" data-tab="pricing">מחירון</a></li>
+                <li><a href="#" class="tab-link" data-tab="testimonials">עדויות</a></li>
+                <li><a href="#" class="tab-link" data-tab="blog">פוסטים בבלוג</a></li>
+                <li><a href="#" class="tab-link" data-tab="portfolio">תיק עבודות</a></li>
+                <li><a href="#" class="tab-link" data-tab="contact">פרטי קשר</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Admin Content -->
+    <main class="admin-main">
+        <div class="container">
+            <!-- General Settings Tab -->
+            <section class="admin-section active" id="settings-section">
+                <h2>הגדרות כלליות</h2>
+                <form id="settingsForm" class="admin-form">
+                    <div class="form-section">
+                        <h3>לוגו האתר</h3>
+                        <div class="form-group">
+                            <label>סוג לוגו</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="logoType" value="text" checked onchange="toggleLogoType()">
+                                    <span>טקסט</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="logoType" value="image" onchange="toggleLogoType()">
+                                    <span>תמונה</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="logoTextGroup">
+                            <label>טקסט הלוגו</label>
+                            <input type="text" name="logoText" id="logoText" value="עומר אוקון">
+                        </div>
+                        <div class="form-group" id="logoImageGroup" style="display: none;">
+                            <label>תמונת לוגו</label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="logoPreview">
+                                    <span>אין תמונה</span>
+                                </div>
+                                <input type="file" id="logoFile" accept="image/*" onchange="handleLogoUpload(event)" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('logoFile').click()">העלה תמונה</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>הגדרות מייל (EmailJS)</h3>
+                        <p class="form-hint">כדי לקבל הודעות מטופס יצירת קשר, הירשם בחינם ב-<a href="https://www.emailjs.com" target="_blank">EmailJS</a></p>
+                        <div class="form-group">
+                            <label>Public Key</label>
+                            <input type="text" name="emailjsPublicKey" id="emailjsPublicKey" placeholder="הזן את ה-Public Key שלך">
+                        </div>
+                        <div class="form-group">
+                            <label>Service ID</label>
+                            <input type="text" name="emailjsServiceId" id="emailjsServiceId" placeholder="לדוגמה: service_xxx">
+                        </div>
+                        <div class="form-group">
+                            <label>Template ID</label>
+                            <input type="text" name="emailjsTemplateId" id="emailjsTemplateId" placeholder="לדוגמה: template_xxx">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">שמור הגדרות</button>
+                </form>
+            </section>
+
+            <!-- Site Content Tab -->
+            <section class="admin-section" id="site-section">
+                <h2>עריכת תוכן האתר</h2>
+                <form id="siteForm" class="admin-form">
+                    <div class="form-section">
+                        <h3>כותרת ראשית (Hero)</h3>
+                        <div class="form-group">
+                            <label>כותרת שורה 1</label>
+                            <input type="text" name="heroTitle1" id="heroTitle1">
+                        </div>
+                        <div class="form-group">
+                            <label>כותרת שורה 2 (מודגשת)</label>
+                            <input type="text" name="heroTitle2" id="heroTitle2">
+                        </div>
+                        <div class="form-group">
+                            <label>טקסט משנה</label>
+                            <textarea name="heroText" id="heroText" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>אודות</h3>
+                        <div class="form-group">
+                            <label>פסקה 1</label>
+                            <textarea name="aboutP1" id="aboutP1" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>פסקה 2</label>
+                            <textarea name="aboutP2" id="aboutP2" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>פסקה 3</label>
+                            <textarea name="aboutP3" id="aboutP3" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">שמור שינויים</button>
+                </form>
+            </section>
+
+            <!-- Services Tab -->
+            <section class="admin-section" id="services-section">
+                <div class="section-header-admin">
+                    <h2>ניהול שירותים</h2>
+                    <button class="btn btn-primary" id="addService">+ הוסף שירות</button>
+                </div>
+                <div class="services-list" id="servicesList">
+                    <!-- Services will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Pricing Tab -->
+            <section class="admin-section" id="pricing-section">
+                <div class="section-header-admin">
+                    <h2>ניהול מחירון</h2>
+                    <button class="btn btn-primary" id="addPricing">+ הוסף חבילה</button>
+                </div>
+                <div class="pricing-list" id="pricingList">
+                    <!-- Pricing items will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Testimonials Tab -->
+            <section class="admin-section" id="testimonials-section">
+                <div class="section-header-admin">
+                    <h2>ניהול עדויות לקוחות</h2>
+                    <button class="btn btn-primary" id="addTestimonial">+ הוסף עדות</button>
+                </div>
+                <div class="testimonials-list" id="testimonialsList">
+                    <!-- Testimonials will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Blog Tab -->
+            <section class="admin-section" id="blog-section">
+                <div class="section-header-admin">
+                    <h2>ניהול פוסטים בבלוג</h2>
+                    <button class="btn btn-primary" id="addPost">+ פוסט חדש</button>
+                </div>
+                <div class="posts-list" id="postsList">
+                    <!-- Posts will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Portfolio Tab -->
+            <section class="admin-section" id="portfolio-section">
+                <div class="section-header-admin">
+                    <h2>ניהול תיק עבודות</h2>
+                    <button class="btn btn-primary" id="addProject">+ הוסף פרויקט</button>
+                </div>
+                <div class="portfolio-list" id="portfolioList">
+                    <!-- Portfolio items will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Contact Tab -->
+            <section class="admin-section" id="contact-section">
+                <h2>פרטי קשר</h2>
+                <form id="contactInfoForm" class="admin-form">
+                    <div class="form-group">
+                        <label>כותרת</label>
+                        <input type="text" name="contactTitle" id="contactTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>טקסט</label>
+                        <textarea name="contactText" id="contactText" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>אימייל</label>
+                        <input type="email" name="contactEmail" id="contactEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>טלפון</label>
+                        <input type="tel" name="contactPhone" id="contactPhone">
+                    </div>
+                    <button type="submit" class="btn btn-primary">שמור שינויים</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal for editing -->
+    <div class="modal" id="editModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="modalTitle">עריכה</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic form will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="admin-notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
