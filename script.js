@@ -288,6 +288,8 @@ function loadDynamicContent() {
     loadSiteContent();
     loadServicesContent();
     loadPortfolioContent();
+    loadPricingContent();
+    loadTestimonialsContent();
     loadContactContent();
 }
 
@@ -369,6 +371,52 @@ function loadPortfolioContent() {
                 <h3>${project.title}</h3>
                 <p>${project.description}</p>
             </div>
+        </div>
+    `).join('');
+}
+
+function loadPricingContent() {
+    const pricing = localStorage.getItem('pricing');
+    if (!pricing) return;
+
+    const data = JSON.parse(pricing);
+    const container = document.getElementById('pricingGrid');
+    if (!container) return;
+
+    container.innerHTML = data.map(item => `
+        <div class="pricing-card ${item.featured ? 'featured' : ''}">
+            ${item.featured ? '<span class="pricing-badge">מומלץ</span>' : ''}
+            <h3>${item.title}</h3>
+            <div class="pricing-price">${item.price}</div>
+            <ul class="pricing-features">
+                ${item.features.map(f => `<li>${f}</li>`).join('')}
+            </ul>
+            <a href="#contact" class="btn ${item.featured ? 'btn-primary' : 'btn-secondary'}">צור קשר</a>
+        </div>
+    `).join('');
+}
+
+function loadTestimonialsContent() {
+    const testimonials = localStorage.getItem('testimonials');
+    if (!testimonials) return;
+
+    const data = JSON.parse(testimonials);
+    const container = document.getElementById('testimonialsGrid');
+    if (!container) return;
+
+    container.innerHTML = data.map(item => `
+        <div class="testimonial-card">
+            <div class="testimonial-content">
+                <p>"${item.content}"</p>
+            </div>
+            <div class="testimonial-author">
+                <div class="testimonial-avatar">👤</div>
+                <div class="testimonial-info">
+                    <h4>${item.name}</h4>
+                    <span>${item.role}</span>
+                </div>
+            </div>
+            <div class="testimonial-rating">${'⭐'.repeat(item.rating)}</div>
         </div>
     `).join('');
 }

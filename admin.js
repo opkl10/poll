@@ -19,6 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPosts();
     loadContactInfo();
     loadPortfolio();
+    loadPricing();
+    loadTestimonials();
     initForms();
     initModal();
 });
@@ -691,6 +693,303 @@ function deleteProject(index) {
         savePortfolio(portfolio);
         loadPortfolio();
         showNotification('הפרויקט נמחק');
+    }
+}
+
+// ========================================
+// Pricing Management
+// ========================================
+function loadPricing() {
+    const pricing = getPricing();
+    const container = document.getElementById('pricingList');
+
+    if (!container) return;
+
+    if (pricing.length === 0) {
+        container.innerHTML = '<p class="empty-message">אין חבילות. לחץ על "הוסף חבילה" להוספת חבילה חדשה.</p>';
+        return;
+    }
+
+    container.innerHTML = pricing.map((item, index) => `
+        <div class="admin-card ${item.featured ? 'featured' : ''}">
+            ${item.featured ? '<span class="admin-badge">מומלץ</span>' : ''}
+            <div class="admin-card-content">
+                <h4>${item.title}</h4>
+                <div class="admin-price">${item.price}</div>
+                <ul class="admin-features-list">
+                    ${item.features.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="admin-card-actions">
+                <button class="btn-icon edit-pricing" data-index="${index}">✏️</button>
+                <button class="btn-icon delete-pricing" data-index="${index}">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+
+    document.querySelectorAll('.edit-pricing').forEach(btn => {
+        btn.addEventListener('click', () => editPricing(parseInt(btn.dataset.index)));
+    });
+    document.querySelectorAll('.delete-pricing').forEach(btn => {
+        btn.addEventListener('click', () => deletePricing(parseInt(btn.dataset.index)));
+    });
+
+    document.getElementById('addPricing').onclick = () => openPricingModal();
+}
+
+function getPricing() {
+    const pricing = localStorage.getItem('pricing');
+    if (pricing) return JSON.parse(pricing);
+
+    const defaultPricing = [
+        {
+            title: 'חבילה בסיסית',
+            price: '₪1,500',
+            features: ['אתר One Page', 'עיצוב רספונסיבי', 'טופס יצירת קשר', 'אופטימיזציה בסיסית'],
+            featured: false
+        },
+        {
+            title: 'חבילה עסקית',
+            price: '₪3,500',
+            features: ['אתר עד 5 עמודים', 'עיצוב מותאם אישית', 'בלוג מובנה', 'SEO מתקדם', 'חיבור לרשתות חברתיות'],
+            featured: true
+        },
+        {
+            title: 'חבילה פרימיום',
+            price: '₪6,000',
+            features: ['אתר ללא הגבלת עמודים', 'מערכת ניהול תוכן', 'חנות אונליין', 'תמיכה ל-3 חודשים', 'אנליטיקס מתקדם'],
+            featured: false
+        }
+    ];
+    localStorage.setItem('pricing', JSON.stringify(defaultPricing));
+    return defaultPricing;
+}
+
+function savePricing(pricing) {
+    localStorage.setItem('pricing', JSON.stringify(pricing));
+}
+
+function openPricingModal(index = null) {
+    const pricing = getPricing();
+    const item = index !== null ? pricing[index] : { title: '', price: '', features: [], featured: false };
+    const isEdit = index !== null;
+
+    document.getElementById('modalTitle').textContent = isEdit ? 'עריכת חבילה' : 'הוספת חבילה';
+    document.getElementById('modalBody').innerHTML = `
+        <form id="pricingForm">
+            <div class="form-group">
+                <label>שם החבילה</label>
+                <input type="text" name="title" value="${item.title}" required placeholder="לדוגמה: חבילה בסיסית">
+            </div>
+            <div class="form-group">
+                <label>מחיר</label>
+                <input type="text" name="price" value="${item.price}" required placeholder="לדוגמה: ₪1,500">
+            </div>
+            <div class="form-group">
+                <label>תכונות (כל תכונה בשורה חדשה)</label>
+                <textarea name="features" rows="5" required placeholder="אתר One Page&#10;עיצוב רספונסיבי&#10;טופס יצירת קשר">${item.features.join('\n')}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="featured" ${item.featured ? 'checked' : ''}>
+                    <span>חבילה מומלצת (מודגשת)</span>
+                </label>
+            </div>
+            <input type="hidden" name="index" value="${index !== null ? index : ''}">
+            <button type="submit" class="btn btn-primary btn-full">${isEdit ? 'שמור שינויים' : 'הוסף חבילה'}</button>
+        </form>
+    `;
+
+    openModal();
+
+    document.getElementById('pricingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const featuresText = formData.get('features');
+        const newItem = {
+            title: formData.get('title'),
+            price: formData.get('price'),
+            features: featuresText.split('\n').map(f => f.trim()).filter(f => f),
+            featured: formData.get('featured') === 'on'
+        };
+
+        const pricing = getPricing();
+        const idx = formData.get('index');
+
+        if (idx !== '') {
+            pricing[parseInt(idx)] = newItem;
+        } else {
+            pricing.push(newItem);
+        }
+
+        savePricing(pricing);
+        closeModal();
+        loadPricing();
+        showNotification('החבילה נשמרה בהצלחה');
+    });
+}
+
+function editPricing(index) {
+    openPricingModal(index);
+}
+
+function deletePricing(index) {
+    if (confirm('האם למחוק את החבילה?')) {
+        const pricing = getPricing();
+        pricing.splice(index, 1);
+        savePricing(pricing);
+        loadPricing();
+        showNotification('החבילה נמחקה');
+    }
+}
+
+// ========================================
+// Testimonials Management
+// ========================================
+function loadTestimonials() {
+    const testimonials = getTestimonials();
+    const container = document.getElementById('testimonialsList');
+
+    if (!container) return;
+
+    if (testimonials.length === 0) {
+        container.innerHTML = '<p class="empty-message">אין עדויות. לחץ על "הוסף עדות" להוספת עדות חדשה.</p>';
+        return;
+    }
+
+    container.innerHTML = testimonials.map((item, index) => `
+        <div class="admin-card testimonial-admin-card">
+            <div class="admin-card-content">
+                <div class="testimonial-admin-rating">${'⭐'.repeat(item.rating)}</div>
+                <p class="testimonial-admin-text">"${item.content}"</p>
+                <div class="testimonial-admin-author">
+                    <strong>${item.name}</strong>
+                    <span>${item.role}</span>
+                </div>
+            </div>
+            <div class="admin-card-actions">
+                <button class="btn-icon edit-testimonial" data-index="${index}">✏️</button>
+                <button class="btn-icon delete-testimonial" data-index="${index}">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+
+    document.querySelectorAll('.edit-testimonial').forEach(btn => {
+        btn.addEventListener('click', () => editTestimonial(parseInt(btn.dataset.index)));
+    });
+    document.querySelectorAll('.delete-testimonial').forEach(btn => {
+        btn.addEventListener('click', () => deleteTestimonial(parseInt(btn.dataset.index)));
+    });
+
+    document.getElementById('addTestimonial').onclick = () => openTestimonialModal();
+}
+
+function getTestimonials() {
+    const testimonials = localStorage.getItem('testimonials');
+    if (testimonials) return JSON.parse(testimonials);
+
+    const defaultTestimonials = [
+        {
+            name: 'ישראל ישראלי',
+            role: 'בעל עסק',
+            content: 'עומר בנה לי אתר מדהים שהכפיל את הפניות לעסק שלי. מקצועי, זמין ומבין בדיוק מה צריך.',
+            rating: 5
+        },
+        {
+            name: 'שרה כהן',
+            role: 'יועצת עסקית',
+            content: 'התוכן שעומר כתב לאתר שלי היה בדיוק מה שחיפשתי - מקצועי, ממוקד ומדבר ישירות ללקוחות.',
+            rating: 5
+        },
+        {
+            name: 'דני לוי',
+            role: 'מנכ"ל סטארטאפ',
+            content: 'שירות מעולה מהתחלה ועד הסוף. עומר היה קשוב לכל הבקשות שלי והתוצאה הייתה מעל ומעבר.',
+            rating: 5
+        }
+    ];
+    localStorage.setItem('testimonials', JSON.stringify(defaultTestimonials));
+    return defaultTestimonials;
+}
+
+function saveTestimonials(testimonials) {
+    localStorage.setItem('testimonials', JSON.stringify(testimonials));
+}
+
+function openTestimonialModal(index = null) {
+    const testimonials = getTestimonials();
+    const item = index !== null ? testimonials[index] : { name: '', role: '', content: '', rating: 5 };
+    const isEdit = index !== null;
+
+    document.getElementById('modalTitle').textContent = isEdit ? 'עריכת עדות' : 'הוספת עדות';
+    document.getElementById('modalBody').innerHTML = `
+        <form id="testimonialForm">
+            <div class="form-group">
+                <label>שם הלקוח</label>
+                <input type="text" name="name" value="${item.name}" required placeholder="לדוגמה: ישראל ישראלי">
+            </div>
+            <div class="form-group">
+                <label>תפקיד / עיסוק</label>
+                <input type="text" name="role" value="${item.role}" required placeholder="לדוגמה: בעל עסק">
+            </div>
+            <div class="form-group">
+                <label>תוכן העדות</label>
+                <textarea name="content" rows="4" required placeholder="מה הלקוח אמר על העבודה שלך...">${item.content}</textarea>
+            </div>
+            <div class="form-group">
+                <label>דירוג (1-5 כוכבים)</label>
+                <select name="rating">
+                    <option value="5" ${item.rating === 5 ? 'selected' : ''}>⭐⭐⭐⭐⭐ (5)</option>
+                    <option value="4" ${item.rating === 4 ? 'selected' : ''}>⭐⭐⭐⭐ (4)</option>
+                    <option value="3" ${item.rating === 3 ? 'selected' : ''}>⭐⭐⭐ (3)</option>
+                    <option value="2" ${item.rating === 2 ? 'selected' : ''}>⭐⭐ (2)</option>
+                    <option value="1" ${item.rating === 1 ? 'selected' : ''}>⭐ (1)</option>
+                </select>
+            </div>
+            <input type="hidden" name="index" value="${index !== null ? index : ''}">
+            <button type="submit" class="btn btn-primary btn-full">${isEdit ? 'שמור שינויים' : 'הוסף עדות'}</button>
+        </form>
+    `;
+
+    openModal();
+
+    document.getElementById('testimonialForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const newItem = {
+            name: formData.get('name'),
+            role: formData.get('role'),
+            content: formData.get('content'),
+            rating: parseInt(formData.get('rating'))
+        };
+
+        const testimonials = getTestimonials();
+        const idx = formData.get('index');
+
+        if (idx !== '') {
+            testimonials[parseInt(idx)] = newItem;
+        } else {
+            testimonials.push(newItem);
+        }
+
+        saveTestimonials(testimonials);
+        closeModal();
+        loadTestimonials();
+        showNotification('העדות נשמרה בהצלחה');
+    });
+}
+
+function editTestimonial(index) {
+    openTestimonialModal(index);
+}
+
+function deleteTestimonial(index) {
+    if (confirm('האם למחוק את העדות?')) {
+        const testimonials = getTestimonials();
+        testimonials.splice(index, 1);
+        saveTestimonials(testimonials);
+        loadTestimonials();
+        showNotification('העדות נמחקה');
     }
 }
 
