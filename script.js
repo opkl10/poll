@@ -296,6 +296,7 @@ async function loadDynamicContent() {
     await loadPricingContent();
     await loadTestimonialsContent();
     await loadContactContent();
+    await loadButtonSettings();
 }
 
 async function loadLogo() {
@@ -417,6 +418,16 @@ async function loadPricingContent() {
     const container = document.getElementById('pricingGrid');
     if (!container) return;
 
+    // Get button text from settings
+    let settings;
+    if (typeof loadData === 'function') {
+        settings = await loadData('siteSettings', null);
+    } else {
+        const settingsStr = localStorage.getItem('siteSettings');
+        settings = settingsStr ? JSON.parse(settingsStr) : null;
+    }
+    const pricingBtnText = settings?.pricingBtn || 'צור קשר';
+
     container.innerHTML = data.map(item => `
         <div class="pricing-card ${item.featured ? 'featured' : ''}">
             ${item.featured ? '<span class="pricing-badge">מומלץ</span>' : ''}
@@ -425,7 +436,7 @@ async function loadPricingContent() {
             <ul class="pricing-features">
                 ${item.features.map(f => `<li>${f}</li>`).join('')}
             </ul>
-            <a href="#contact" class="btn ${item.featured ? 'btn-primary' : 'btn-secondary'}">צור קשר</a>
+            <a href="#contact" class="btn ${item.featured ? 'btn-primary' : 'btn-secondary'}">${pricingBtnText}</a>
         </div>
     `).join('');
 }
@@ -486,6 +497,45 @@ async function loadContactContent() {
     if (contactItems.length >= 2) {
         if (data.email) contactItems[0].textContent = data.email;
         if (data.phone) contactItems[1].textContent = data.phone;
+    }
+}
+
+async function loadButtonSettings() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('siteSettings', null);
+    } else {
+        const settings = localStorage.getItem('siteSettings');
+        data = settings ? JSON.parse(settings) : null;
+    }
+
+    if (!data) return;
+
+    // Hero buttons
+    const heroButtons = document.querySelectorAll('.hero-buttons .btn');
+    if (heroButtons.length >= 2) {
+        if (data.heroPrimaryBtn) heroButtons[0].textContent = data.heroPrimaryBtn;
+        if (data.heroSecondaryBtn) heroButtons[1].textContent = data.heroSecondaryBtn;
+    }
+
+    // Nav contact button
+    const navContactBtn = document.querySelector('.btn-nav');
+    if (navContactBtn && data.navContactBtn) {
+        navContactBtn.textContent = data.navContactBtn;
+    }
+
+    // Pricing buttons
+    const pricingButtons = document.querySelectorAll('.pricing-card .btn');
+    if (data.pricingBtn) {
+        pricingButtons.forEach(btn => {
+            btn.textContent = data.pricingBtn;
+        });
+    }
+
+    // Contact form submit button
+    const contactSubmitBtn = document.querySelector('#contactForm button[type="submit"]');
+    if (contactSubmitBtn && data.contactSubmitBtn) {
+        contactSubmitBtn.textContent = data.contactSubmitBtn;
     }
 }
 

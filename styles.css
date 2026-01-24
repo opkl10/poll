@@ -1130,6 +1130,27 @@ section {
     margin-bottom: 20px;
 }
 
+.form-subtitle {
+    font-size: 0.95rem;
+    color: var(--gray);
+    margin-top: 20px;
+    margin-bottom: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #e5e7eb;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .admin-form .form-group {
     margin-bottom: 20px;
 }

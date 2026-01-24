@@ -95,6 +95,13 @@ async function loadSettings() {
     document.getElementById('emailjsPublicKey').value = settings.emailjsPublicKey || '';
     document.getElementById('emailjsServiceId').value = settings.emailjsServiceId || '';
     document.getElementById('emailjsTemplateId').value = settings.emailjsTemplateId || '';
+
+    // Button settings
+    document.getElementById('heroPrimaryBtn').value = settings.heroPrimaryBtn || 'בואו נדבר';
+    document.getElementById('heroSecondaryBtn').value = settings.heroSecondaryBtn || 'לתיק העבודות';
+    document.getElementById('navContactBtn').value = settings.navContactBtn || 'צור קשר';
+    document.getElementById('pricingBtn').value = settings.pricingBtn || 'צור קשר';
+    document.getElementById('contactSubmitBtn').value = settings.contactSubmitBtn || 'שליחה';
 }
 
 async function getSettings() {
@@ -185,6 +192,9 @@ async function loadServices() {
     const services = await getServices();
     const container = document.getElementById('servicesList');
 
+    // Always set up the add button click handler
+    document.getElementById('addService').onclick = () => openServiceModal();
+
     if (services.length === 0) {
         container.innerHTML = '<p class="empty-message">אין שירותים. לחץ על "הוסף שירות" להוספת שירות חדש.</p>';
         return;
@@ -210,8 +220,6 @@ async function loadServices() {
     document.querySelectorAll('.delete-service').forEach(btn => {
         btn.addEventListener('click', () => deleteService(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addService').onclick = () => openServiceModal();
 }
 
 async function getServices() {
@@ -316,6 +324,9 @@ async function loadPosts() {
     const posts = await getPosts();
     const container = document.getElementById('postsList');
 
+    // Always set up the add button click handler
+    document.getElementById('addPost').onclick = () => openPostModal();
+
     if (posts.length === 0) {
         container.innerHTML = '<p class="empty-message">אין פוסטים. לחץ על "פוסט חדש" להוספת פוסט.</p>';
         return;
@@ -344,8 +355,6 @@ async function loadPosts() {
     document.querySelectorAll('.delete-post').forEach(btn => {
         btn.addEventListener('click', () => deletePost(btn.dataset.id));
     });
-
-    document.getElementById('addPost').onclick = () => openPostModal();
 }
 
 async function getPosts() {
@@ -578,6 +587,9 @@ async function loadPortfolio() {
     const portfolio = await getPortfolio();
     const container = document.getElementById('portfolioList');
 
+    // Always set up the add button click handler
+    document.getElementById('addProject').onclick = () => openProjectModal();
+
     if (portfolio.length === 0) {
         container.innerHTML = '<p class="empty-message">אין פרויקטים. לחץ על "הוסף פרויקט" להוספת פרויקט חדש.</p>';
         return;
@@ -606,8 +618,6 @@ async function loadPortfolio() {
     document.querySelectorAll('.delete-project').forEach(btn => {
         btn.addEventListener('click', () => deleteProject(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addProject').onclick = () => openProjectModal();
 }
 
 async function getPortfolio() {
@@ -760,6 +770,10 @@ async function loadPricing() {
 
     if (!container) return;
 
+    // Always set up the add button click handler
+    const addBtn = document.getElementById('addPricing');
+    if (addBtn) addBtn.onclick = () => openPricingModal();
+
     if (pricing.length === 0) {
         container.innerHTML = '<p class="empty-message">אין חבילות. לחץ על "הוסף חבילה" להוספת חבילה חדשה.</p>';
         return;
@@ -788,8 +802,6 @@ async function loadPricing() {
     document.querySelectorAll('.delete-pricing').forEach(btn => {
         btn.addEventListener('click', () => deletePricing(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addPricing').onclick = () => openPricingModal();
 }
 
 async function getPricing() {
@@ -918,6 +930,10 @@ async function loadTestimonials() {
 
     if (!container) return;
 
+    // Always set up the add button click handler
+    const addBtn = document.getElementById('addTestimonial');
+    if (addBtn) addBtn.onclick = () => openTestimonialModal();
+
     if (testimonials.length === 0) {
         container.innerHTML = '<p class="empty-message">אין עדויות. לחץ על "הוסף עדות" להוספת עדות חדשה.</p>';
         return;
@@ -946,8 +962,6 @@ async function loadTestimonials() {
     document.querySelectorAll('.delete-testimonial').forEach(btn => {
         btn.addEventListener('click', () => deleteTestimonial(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addTestimonial').onclick = () => openTestimonialModal();
 }
 
 async function getTestimonials() {
@@ -1085,6 +1099,13 @@ function initForms() {
         settings.emailjsPublicKey = formData.get('emailjsPublicKey');
         settings.emailjsServiceId = formData.get('emailjsServiceId');
         settings.emailjsTemplateId = formData.get('emailjsTemplateId');
+
+        // Button settings
+        settings.heroPrimaryBtn = formData.get('heroPrimaryBtn');
+        settings.heroSecondaryBtn = formData.get('heroSecondaryBtn');
+        settings.navContactBtn = formData.get('navContactBtn');
+        settings.pricingBtn = formData.get('pricingBtn');
+        settings.contactSubmitBtn = formData.get('contactSubmitBtn');
 
         await saveSettings(settings);
         showNotification('ההגדרות נשמרו בהצלחה');
