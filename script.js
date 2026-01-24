@@ -2,13 +2,18 @@
 // עומר אוקון - JavaScript
 // ========================================
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    // Initialize Firebase if available
+    if (typeof initFirebase === 'function') {
+        initFirebase();
+    }
+
     initNavbar();
     initMobileMenu();
     initSmoothScroll();
     initScrollReveal();
     initContactForm();
-    loadDynamicContent();
+    await loadDynamicContent();
     initAdminButton();
 });
 
@@ -281,23 +286,29 @@ function updateActiveNavLink() {
 updateActiveNavLink();
 
 // ========================================
-// Load Dynamic Content from localStorage
+// Load Dynamic Content from Firebase/localStorage
 // ========================================
-function loadDynamicContent() {
-    loadLogo();
-    loadSiteContent();
-    loadServicesContent();
-    loadPortfolioContent();
-    loadPricingContent();
-    loadTestimonialsContent();
-    loadContactContent();
+async function loadDynamicContent() {
+    await loadLogo();
+    await loadSiteContent();
+    await loadServicesContent();
+    await loadPortfolioContent();
+    await loadPricingContent();
+    await loadTestimonialsContent();
+    await loadContactContent();
 }
 
-function loadLogo() {
-    const settings = localStorage.getItem('siteSettings');
-    if (!settings) return;
+async function loadLogo() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('siteSettings', null);
+    } else {
+        const settings = localStorage.getItem('siteSettings');
+        data = settings ? JSON.parse(settings) : null;
+    }
 
-    const data = JSON.parse(settings);
+    if (!data) return;
+
     const logo = document.querySelector('.logo');
     if (!logo) return;
 
@@ -310,11 +321,16 @@ function loadLogo() {
     }
 }
 
-function loadSiteContent() {
-    const content = localStorage.getItem('siteContent');
-    if (!content) return;
+async function loadSiteContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('siteContent', null);
+    } else {
+        const content = localStorage.getItem('siteContent');
+        data = content ? JSON.parse(content) : null;
+    }
 
-    const data = JSON.parse(content);
+    if (!data) return;
 
     // Update Hero section
     const heroH1 = document.querySelector('.hero h1');
@@ -336,11 +352,17 @@ function loadSiteContent() {
     }
 }
 
-function loadServicesContent() {
-    const services = localStorage.getItem('services');
-    if (!services) return;
+async function loadServicesContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('services', null);
+    } else {
+        const services = localStorage.getItem('services');
+        data = services ? JSON.parse(services) : null;
+    }
 
-    const data = JSON.parse(services);
+    if (!data) return;
+
     const container = document.querySelector('.services-grid');
     if (!container) return;
 
@@ -353,11 +375,17 @@ function loadServicesContent() {
     `).join('');
 }
 
-function loadPortfolioContent() {
-    const portfolio = localStorage.getItem('portfolio');
-    if (!portfolio) return;
+async function loadPortfolioContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('portfolio', null);
+    } else {
+        const portfolio = localStorage.getItem('portfolio');
+        data = portfolio ? JSON.parse(portfolio) : null;
+    }
 
-    const data = JSON.parse(portfolio);
+    if (!data) return;
+
     const container = document.querySelector('.portfolio-grid');
     if (!container) return;
 
@@ -375,11 +403,17 @@ function loadPortfolioContent() {
     `).join('');
 }
 
-function loadPricingContent() {
-    const pricing = localStorage.getItem('pricing');
-    if (!pricing) return;
+async function loadPricingContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('pricing', null);
+    } else {
+        const pricing = localStorage.getItem('pricing');
+        data = pricing ? JSON.parse(pricing) : null;
+    }
 
-    const data = JSON.parse(pricing);
+    if (!data) return;
+
     const container = document.getElementById('pricingGrid');
     if (!container) return;
 
@@ -396,11 +430,17 @@ function loadPricingContent() {
     `).join('');
 }
 
-function loadTestimonialsContent() {
-    const testimonials = localStorage.getItem('testimonials');
-    if (!testimonials) return;
+async function loadTestimonialsContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('testimonials', null);
+    } else {
+        const testimonials = localStorage.getItem('testimonials');
+        data = testimonials ? JSON.parse(testimonials) : null;
+    }
 
-    const data = JSON.parse(testimonials);
+    if (!data) return;
+
     const container = document.getElementById('testimonialsGrid');
     if (!container) return;
 
@@ -421,11 +461,16 @@ function loadTestimonialsContent() {
     `).join('');
 }
 
-function loadContactContent() {
-    const info = localStorage.getItem('contactInfo');
-    if (!info) return;
+async function loadContactContent() {
+    let data;
+    if (typeof loadData === 'function') {
+        data = await loadData('contactInfo', null);
+    } else {
+        const info = localStorage.getItem('contactInfo');
+        data = info ? JSON.parse(info) : null;
+    }
 
-    const data = JSON.parse(info);
+    if (!data) return;
 
     const contactTitle = document.querySelector('.contact-info h3');
     if (contactTitle && data.title) {
