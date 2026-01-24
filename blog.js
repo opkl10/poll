@@ -1,5 +1,5 @@
 // ========================================
-// Blog JavaScript
+// Blog JavaScript - Enhanced Version
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -31,12 +31,14 @@ function loadBlogPosts() {
 
     blogGrid.innerHTML = posts.map(post => `
         <article class="blog-card" data-id="${post.id}">
-            <div class="blog-card-image" style="background: ${post.color || 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)'}">
+            <div class="blog-card-image" style="${post.image ? '' : 'background: ' + (post.color || 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)')}">
+                ${post.image ? `<img src="${post.image}" alt="${post.title}">` : ''}
                 <span class="blog-card-category">${post.category || 'כללי'}</span>
             </div>
             <div class="blog-card-content">
                 <h3>${post.title}</h3>
-                <p>${post.excerpt || post.content.substring(0, 150)}...</p>
+                ${post.subtitle ? `<p class="blog-card-subtitle">${post.subtitle}</p>` : ''}
+                <p>${post.excerpt || stripHtml(post.content).substring(0, 120)}...</p>
                 <div class="blog-card-meta">
                     <span class="blog-card-date">${formatDate(post.date)}</span>
                     <a href="#" class="read-more" data-id="${post.id}">קרא עוד ←</a>
@@ -51,6 +53,16 @@ function loadBlogPosts() {
             e.preventDefault();
             const postId = link.dataset.id;
             showSinglePost(postId);
+        });
+    });
+
+    // Also make the whole card clickable
+    document.querySelectorAll('.blog-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('read-more')) {
+                const postId = card.dataset.id;
+                showSinglePost(postId);
+            }
         });
     });
 }
@@ -75,11 +87,17 @@ function showSinglePost(postId) {
         <div class="post-header">
             <span class="post-category">${post.category || 'כללי'}</span>
             <h1>${post.title}</h1>
+            ${post.subtitle ? `<p class="post-subtitle">${post.subtitle}</p>` : ''}
             <div class="post-meta">
                 <span class="post-date">${formatDate(post.date)}</span>
                 <span class="post-author">מאת: עומר אוקון</span>
             </div>
         </div>
+        ${post.image ? `
+            <div class="post-featured-image">
+                <img src="${post.image}" alt="${post.title}">
+            </div>
+        ` : ''}
         <div class="post-body">
             ${formatPostContent(post.content)}
         </div>
@@ -123,6 +141,7 @@ function getDefaultPosts() {
         {
             id: '1',
             title: '5 טיפים לכתיבת תוכן שממיר',
+            subtitle: 'איך להפוך מילים לכסף',
             excerpt: 'איך לכתוב תוכן שלא רק מושך קוראים, אלא גם מניע אותם לפעולה',
             content: `כתיבת תוכן טוב היא אמנות, אבל כתיבת תוכן שממיר היא מדע. הנה 5 טיפים שיעזרו לכם לשפר את התוכן שלכם:
 
@@ -137,11 +156,13 @@ function getDefaultPosts() {
 5. **ערכו ושפרו** - אף פעם אל תפרסמו טיוטה ראשונה. תמיד עברו על התוכן ושפרו אותו.`,
             category: 'כתיבת תוכן',
             date: '2025-01-20',
-            color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)'
+            color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)',
+            image: ''
         },
         {
             id: '2',
             title: 'למה כל עסק צריך אתר בשנת 2025',
+            subtitle: 'הנכס הדיגיטלי החשוב ביותר שלכם',
             excerpt: 'גם בעידן הרשתות החברתיות, אתר הוא עדיין הנכס הדיגיטלי החשוב ביותר שלכם',
             content: `רבים שואלים: "למה אני צריך אתר? יש לי עמוד פייסבוק". התשובה פשוטה: האתר הוא הבית הדיגיטלי שלכם, והוא שלכם לחלוטין.
 
@@ -161,7 +182,8 @@ function getDefaultPosts() {
 5. בלוג עם תוכן מועיל`,
             category: 'בניית אתרים',
             date: '2025-01-15',
-            color: 'linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)'
+            color: 'linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)',
+            image: ''
         }
     ];
 
@@ -179,27 +201,57 @@ function formatDate(dateString) {
     });
 }
 
+function stripHtml(text) {
+    return text.replace(/<[^>]*>/g, '').replace(/\*\*/g, '');
+}
+
 function formatPostContent(content) {
     // Convert markdown-like syntax to HTML
-    return content
+    let html = content
         .split('\n\n')
         .map(paragraph => {
-            // Headers
-            if (paragraph.startsWith('**') && paragraph.endsWith('**')) {
+            // Skip empty paragraphs
+            if (!paragraph.trim()) return '';
+
+            // Headers (### or **)
+            if (paragraph.startsWith('### ')) {
+                return `<h3>${paragraph.slice(4)}</h3>`;
+            }
+            if (paragraph.startsWith('**') && paragraph.endsWith('**') && !paragraph.includes('\n')) {
                 return `<h3>${paragraph.slice(2, -2)}</h3>`;
             }
-            // Lists
+
+            // Unordered lists
             if (paragraph.includes('\n- ') || paragraph.startsWith('- ')) {
-                const items = paragraph.split('\n').filter(item => item.startsWith('- '));
-                return `<ul>${items.map(item => `<li>${item.slice(2)}</li>`).join('')}</ul>`;
+                const items = paragraph.split('\n').filter(item => item.trim().startsWith('- '));
+                const listItems = items.map(item => {
+                    let text = item.slice(2).trim();
+                    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    return `<li>${text}</li>`;
+                }).join('');
+                return `<ul>${listItems}</ul>`;
             }
-            if (paragraph.includes('\n1. ') || paragraph.startsWith('1. ')) {
-                const items = paragraph.split('\n').filter(item => /^\d+\. /.test(item));
-                return `<ol>${items.map(item => `<li>${item.replace(/^\d+\. /, '')}</li>`).join('')}</ol>`;
+
+            // Ordered lists
+            if (paragraph.includes('\n1. ') || /^\d+\. /.test(paragraph)) {
+                const items = paragraph.split('\n').filter(item => /^\d+\. /.test(item.trim()));
+                const listItems = items.map(item => {
+                    let text = item.replace(/^\d+\. /, '').trim();
+                    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    return `<li>${text}</li>`;
+                }).join('');
+                return `<ol>${listItems}</ol>`;
             }
-            // Bold text
-            paragraph = paragraph.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            return `<p>${paragraph}</p>`;
+
+            // Regular paragraph with formatting
+            let text = paragraph;
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+            return `<p>${text}</p>`;
         })
+        .filter(p => p)
         .join('');
+
+    return html;
 }

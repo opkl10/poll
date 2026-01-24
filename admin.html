@@ -21,7 +21,7 @@
                 <div class="admin-actions">
                     <a href="index.html" class="btn btn-secondary" target="_blank">צפייה באתר</a>
                     <a href="blog.html" class="btn btn-secondary" target="_blank">צפייה בבלוג</a>
-                    <button class="btn btn-logout" id="logoutBtn">התנתק</button>
+                    <button type="button" class="btn btn-logout" id="logoutBtn" onclick="handleLogout()">התנתק</button>
                 </div>
             </div>
         </div>
@@ -31,11 +31,12 @@
     <nav class="admin-nav">
         <div class="container">
             <ul class="admin-tabs" id="adminTabs">
-                <li><a href="#" class="tab-link active" data-tab="site">תוכן האתר</a></li>
+                <li><a href="#" class="tab-link active" data-tab="settings">הגדרות כלליות</a></li>
+                <li><a href="#" class="tab-link" data-tab="site">תוכן האתר</a></li>
                 <li><a href="#" class="tab-link" data-tab="services">שירותים</a></li>
                 <li><a href="#" class="tab-link" data-tab="blog">פוסטים בבלוג</a></li>
-                <li><a href="#" class="tab-link" data-tab="contact">פרטי קשר</a></li>
                 <li><a href="#" class="tab-link" data-tab="portfolio">תיק עבודות</a></li>
+                <li><a href="#" class="tab-link" data-tab="contact">פרטי קשר</a></li>
             </ul>
         </div>
     </nav>
@@ -43,8 +44,64 @@
     <!-- Admin Content -->
     <main class="admin-main">
         <div class="container">
+            <!-- General Settings Tab -->
+            <section class="admin-section active" id="settings-section">
+                <h2>הגדרות כלליות</h2>
+                <form id="settingsForm" class="admin-form">
+                    <div class="form-section">
+                        <h3>לוגו האתר</h3>
+                        <div class="form-group">
+                            <label>סוג לוגו</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="logoType" value="text" checked onchange="toggleLogoType()">
+                                    <span>טקסט</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="logoType" value="image" onchange="toggleLogoType()">
+                                    <span>תמונה</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" id="logoTextGroup">
+                            <label>טקסט הלוגו</label>
+                            <input type="text" name="logoText" id="logoText" value="עומר אוקון">
+                        </div>
+                        <div class="form-group" id="logoImageGroup" style="display: none;">
+                            <label>תמונת לוגו</label>
+                            <div class="image-upload-container">
+                                <div class="image-preview" id="logoPreview">
+                                    <span>אין תמונה</span>
+                                </div>
+                                <input type="file" id="logoFile" accept="image/*" onchange="handleLogoUpload(event)" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('logoFile').click()">העלה תמונה</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>הגדרות מייל (EmailJS)</h3>
+                        <p class="form-hint">כדי לקבל הודעות מטופס יצירת קשר, הירשם בחינם ב-<a href="https://www.emailjs.com" target="_blank">EmailJS</a></p>
+                        <div class="form-group">
+                            <label>Public Key</label>
+                            <input type="text" name="emailjsPublicKey" id="emailjsPublicKey" placeholder="הזן את ה-Public Key שלך">
+                        </div>
+                        <div class="form-group">
+                            <label>Service ID</label>
+                            <input type="text" name="emailjsServiceId" id="emailjsServiceId" placeholder="לדוגמה: service_xxx">
+                        </div>
+                        <div class="form-group">
+                            <label>Template ID</label>
+                            <input type="text" name="emailjsTemplateId" id="emailjsTemplateId" placeholder="לדוגמה: template_xxx">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">שמור הגדרות</button>
+                </form>
+            </section>
+
             <!-- Site Content Tab -->
-            <section class="admin-section active" id="site-section">
+            <section class="admin-section" id="site-section">
                 <h2>עריכת תוכן האתר</h2>
                 <form id="siteForm" class="admin-form">
                     <div class="form-section">
@@ -105,6 +162,17 @@
                 </div>
             </section>
 
+            <!-- Portfolio Tab -->
+            <section class="admin-section" id="portfolio-section">
+                <div class="section-header-admin">
+                    <h2>ניהול תיק עבודות</h2>
+                    <button class="btn btn-primary" id="addProject">+ הוסף פרויקט</button>
+                </div>
+                <div class="portfolio-list" id="portfolioList">
+                    <!-- Portfolio items will be loaded here -->
+                </div>
+            </section>
+
             <!-- Contact Tab -->
             <section class="admin-section" id="contact-section">
                 <h2>פרטי קשר</h2>
@@ -128,23 +196,12 @@
                     <button type="submit" class="btn btn-primary">שמור שינויים</button>
                 </form>
             </section>
-
-            <!-- Portfolio Tab -->
-            <section class="admin-section" id="portfolio-section">
-                <div class="section-header-admin">
-                    <h2>ניהול תיק עבודות</h2>
-                    <button class="btn btn-primary" id="addProject">+ הוסף פרויקט</button>
-                </div>
-                <div class="portfolio-list" id="portfolioList">
-                    <!-- Portfolio items will be loaded here -->
-                </div>
-            </section>
         </div>
     </main>
 
     <!-- Modal for editing -->
     <div class="modal" id="editModal">
-        <div class="modal-content">
+        <div class="modal-content modal-large">
             <div class="modal-header">
                 <h3 id="modalTitle">עריכה</h3>
                 <button class="modal-close" id="closeModal">&times;</button>

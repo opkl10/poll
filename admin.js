@@ -1,5 +1,5 @@
 // ========================================
-// Admin Panel JavaScript
+// Admin Panel JavaScript - Enhanced Version
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -10,10 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Display user info
     displayUserInfo();
-    initLogout();
 
     // Initialize admin panel
     initTabs();
+    loadSettings();
     loadSiteContent();
     loadServices();
     loadPosts();
@@ -24,24 +24,23 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ========================================
-// User Info & Logout
+// Logout Handler (Global)
+// ========================================
+function handleLogout() {
+    if (confirm('האם להתנתק?')) {
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
+}
+
+// ========================================
+// User Info Display
 // ========================================
 function displayUserInfo() {
     const user = getCurrentUser();
     const welcomeEl = document.getElementById('adminWelcome');
     if (welcomeEl && user) {
         welcomeEl.textContent = `שלום, ${user.fullName}`;
-    }
-}
-
-function initLogout() {
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            if (confirm('האם להתנתק?')) {
-                logout();
-            }
-        });
     }
 }
 
@@ -55,12 +54,8 @@ function initTabs() {
     tabs.forEach(tab => {
         tab.addEventListener('click', (e) => {
             e.preventDefault();
-
-            // Remove active from all
             tabs.forEach(t => t.classList.remove('active'));
             sections.forEach(s => s.classList.remove('active'));
-
-            // Add active to clicked
             tab.classList.add('active');
             const targetSection = document.getElementById(`${tab.dataset.tab}-section`);
             if (targetSection) {
@@ -71,17 +66,86 @@ function initTabs() {
 }
 
 // ========================================
+// Settings Management
+// ========================================
+function loadSettings() {
+    const settings = getSettings();
+
+    // Logo type
+    if (settings.logoType === 'image') {
+        document.querySelector('input[name="logoType"][value="image"]').checked = true;
+        toggleLogoType();
+    }
+
+    document.getElementById('logoText').value = settings.logoText || 'עומר אוקון';
+
+    if (settings.logoImage) {
+        const preview = document.getElementById('logoPreview');
+        preview.innerHTML = `<img src="${settings.logoImage}" alt="לוגו">`;
+    }
+
+    // EmailJS settings
+    document.getElementById('emailjsPublicKey').value = settings.emailjsPublicKey || '';
+    document.getElementById('emailjsServiceId').value = settings.emailjsServiceId || '';
+    document.getElementById('emailjsTemplateId').value = settings.emailjsTemplateId || '';
+}
+
+function getSettings() {
+    const settings = localStorage.getItem('siteSettings');
+    return settings ? JSON.parse(settings) : {};
+}
+
+function saveSettings(data) {
+    localStorage.setItem('siteSettings', JSON.stringify(data));
+}
+
+function toggleLogoType() {
+    const logoType = document.querySelector('input[name="logoType"]:checked').value;
+    const textGroup = document.getElementById('logoTextGroup');
+    const imageGroup = document.getElementById('logoImageGroup');
+
+    if (logoType === 'text') {
+        textGroup.style.display = 'block';
+        imageGroup.style.display = 'none';
+    } else {
+        textGroup.style.display = 'none';
+        imageGroup.style.display = 'block';
+    }
+}
+
+function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 500000) {
+        showNotification('התמונה גדולה מדי. מקסימום 500KB');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('logoPreview');
+        preview.innerHTML = `<img src="${e.target.result}" alt="לוגו">`;
+
+        // Save temporarily
+        const settings = getSettings();
+        settings.logoImage = e.target.result;
+        saveSettings(settings);
+    };
+    reader.readAsDataURL(file);
+}
+
+// ========================================
 // Site Content Management
 // ========================================
 function loadSiteContent() {
     const content = getSiteContent();
-
     document.getElementById('heroTitle1').value = content.heroTitle1 || 'כתיבת תוכן ובניית אתרים';
     document.getElementById('heroTitle2').value = content.heroTitle2 || 'שמביאים תוצאות';
-    document.getElementById('heroText').value = content.heroText || 'אני עוזר לעסקים לבנות נוכחות דיגיטלית חזקה באמצעות תוכן איכותי ואתרים מרשימים';
-    document.getElementById('aboutP1').value = content.aboutP1 || 'שמי עומר אוקון, ואני מתמחה בכתיבת תוכן שיווקי ובניית אתרים מקצועיים.';
-    document.getElementById('aboutP2').value = content.aboutP2 || 'אני מאמין שכל עסק ראוי לנוכחות דיגיטלית שמשקפת את הייחודיות שלו.';
-    document.getElementById('aboutP3').value = content.aboutP3 || 'הגישה שלי משלבת יצירתיות עם חשיבה אסטרטגית.';
+    document.getElementById('heroText').value = content.heroText || '';
+    document.getElementById('aboutP1').value = content.aboutP1 || '';
+    document.getElementById('aboutP2').value = content.aboutP2 || '';
+    document.getElementById('aboutP3').value = content.aboutP3 || '';
 }
 
 function getSiteContent() {
@@ -119,7 +183,6 @@ function loadServices() {
         </div>
     `).join('');
 
-    // Add event listeners
     document.querySelectorAll('.edit-service').forEach(btn => {
         btn.addEventListener('click', () => editService(parseInt(btn.dataset.index)));
     });
@@ -127,7 +190,6 @@ function loadServices() {
         btn.addEventListener('click', () => deleteService(parseInt(btn.dataset.index)));
     });
 
-    // Add service button
     document.getElementById('addService').onclick = () => openServiceModal();
 }
 
@@ -135,7 +197,6 @@ function getServices() {
     const services = localStorage.getItem('services');
     if (services) return JSON.parse(services);
 
-    // Default services
     const defaultServices = [
         { icon: '✍️', title: 'כתיבת תוכן', description: 'תוכן שיווקי, מאמרים לבלוג, תוכן לאתרים ורשתות חברתיות.' },
         { icon: '💻', title: 'בניית אתרים', description: 'אתרים מותאמים אישית, מהירים ורספונסיביים.' },
@@ -217,7 +278,7 @@ function deleteService(index) {
 }
 
 // ========================================
-// Blog Posts Management
+// Blog Posts Management - Enhanced
 // ========================================
 function loadPosts() {
     const posts = getPosts();
@@ -230,9 +291,12 @@ function loadPosts() {
 
     container.innerHTML = posts.map((post, index) => `
         <div class="admin-card">
+            ${post.image ? `<div class="admin-card-preview"><img src="${post.image}" alt="${post.title}"></div>` :
+            `<div class="admin-card-preview" style="background: ${post.color || 'var(--gradient)'}"></div>`}
             <div class="admin-card-content">
                 <span class="admin-card-badge">${post.category || 'כללי'}</span>
                 <h4>${post.title}</h4>
+                ${post.subtitle ? `<p class="subtitle">${post.subtitle}</p>` : ''}
                 <p class="admin-card-date">${formatDate(post.date)}</p>
             </div>
             <div class="admin-card-actions">
@@ -242,7 +306,6 @@ function loadPosts() {
         </div>
     `).join('');
 
-    // Add event listeners
     document.querySelectorAll('.edit-post').forEach(btn => {
         btn.addEventListener('click', () => editPost(btn.dataset.id));
     });
@@ -250,7 +313,6 @@ function loadPosts() {
         btn.addEventListener('click', () => deletePost(btn.dataset.id));
     });
 
-    // Add post button
     document.getElementById('addPost').onclick = () => openPostModal();
 }
 
@@ -268,11 +330,13 @@ function openPostModal(postId = null) {
     const post = postId ? posts.find(p => p.id === postId) : {
         id: Date.now().toString(),
         title: '',
+        subtitle: '',
         excerpt: '',
         content: '',
         category: '',
         date: new Date().toISOString().split('T')[0],
-        color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)'
+        color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)',
+        image: ''
     };
     const isEdit = postId !== null;
 
@@ -284,28 +348,53 @@ function openPostModal(postId = null) {
                 <input type="text" name="title" value="${post.title}" required>
             </div>
             <div class="form-group">
+                <label>כותרת משנה (אופציונלי)</label>
+                <input type="text" name="subtitle" value="${post.subtitle || ''}" placeholder="תיאור קצר מתחת לכותרת">
+            </div>
+            <div class="form-group">
                 <label>קטגוריה</label>
                 <input type="text" name="category" value="${post.category}" placeholder="לדוגמה: כתיבת תוכן">
             </div>
             <div class="form-group">
-                <label>תקציר</label>
-                <textarea name="excerpt" rows="2" placeholder="תקציר קצר לתצוגה ברשימת הפוסטים">${post.excerpt}</textarea>
+                <label>תקציר (מוצג ברשימה)</label>
+                <textarea name="excerpt" rows="2" placeholder="תקציר קצר לתצוגה ברשימת הפוסטים">${post.excerpt || ''}</textarea>
+            </div>
+            <div class="form-group">
+                <label>תמונה ראשית</label>
+                <div class="image-upload-container">
+                    <div class="image-preview" id="postImagePreview">
+                        ${post.image ? `<img src="${post.image}" alt="תמונה">` : '<span>אין תמונה</span>'}
+                    </div>
+                    <input type="file" id="postImageFile" accept="image/*" onchange="handlePostImageUpload(event)" style="display: none;">
+                    <input type="hidden" name="image" id="postImageData" value="${post.image || ''}">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('postImageFile').click()">העלה תמונה</button>
+                    ${post.image ? '<button type="button" class="btn btn-secondary" onclick="clearPostImage()">הסר תמונה</button>' : ''}
+                </div>
             </div>
             <div class="form-group">
                 <label>תוכן הפוסט</label>
-                <textarea name="content" rows="10" required placeholder="השתמשו ב-**טקסט** להדגשה">${post.content}</textarea>
+                <div class="editor-toolbar">
+                    <button type="button" onclick="formatText('bold')" title="מודגש"><b>B</b></button>
+                    <button type="button" onclick="formatText('italic')" title="נטוי"><i>I</i></button>
+                    <button type="button" onclick="formatText('heading')" title="כותרת">H</button>
+                    <button type="button" onclick="formatText('list')" title="רשימה">•</button>
+                    <button type="button" onclick="formatText('link')" title="קישור">🔗</button>
+                </div>
+                <textarea name="content" id="postContent" rows="12" required placeholder="השתמשו ב-**טקסט** להדגשה, *טקסט* לנטוי">${post.content}</textarea>
             </div>
-            <div class="form-group">
-                <label>תאריך</label>
-                <input type="date" name="date" value="${post.date}">
-            </div>
-            <div class="form-group">
-                <label>צבע רקע</label>
-                <select name="color">
-                    <option value="linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)" ${post.color.includes('#E63946') ? 'selected' : ''}>אדום-ורוד</option>
-                    <option value="linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)" ${post.color.includes('#FF8FA3') ? 'selected' : ''}>ורוד בהיר</option>
-                    <option value="linear-gradient(135deg, #C1121F 0%, #E63946 100%)" ${post.color.includes('#C1121F') ? 'selected' : ''}>אדום כהה</option>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>תאריך</label>
+                    <input type="date" name="date" value="${post.date}">
+                </div>
+                <div class="form-group">
+                    <label>צבע רקע (אם אין תמונה)</label>
+                    <select name="color">
+                        <option value="linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)" ${post.color.includes('#E63946') && post.color.includes('#FF6B7A') ? 'selected' : ''}>אדום-ורוד</option>
+                        <option value="linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)" ${post.color.includes('#FF8FA3') ? 'selected' : ''}>ורוד בהיר</option>
+                        <option value="linear-gradient(135deg, #C1121F 0%, #E63946 100%)" ${post.color.includes('#C1121F') ? 'selected' : ''}>אדום כהה</option>
+                    </select>
+                </div>
             </div>
             <input type="hidden" name="id" value="${post.id}">
             <button type="submit" class="btn btn-primary btn-full">${isEdit ? 'שמור שינויים' : 'פרסם פוסט'}</button>
@@ -320,11 +409,13 @@ function openPostModal(postId = null) {
         const newPost = {
             id: formData.get('id'),
             title: formData.get('title'),
+            subtitle: formData.get('subtitle'),
             excerpt: formData.get('excerpt'),
             content: formData.get('content'),
             category: formData.get('category'),
             date: formData.get('date'),
-            color: formData.get('color')
+            color: formData.get('color'),
+            image: formData.get('image')
         };
 
         const posts = getPosts();
@@ -341,6 +432,63 @@ function openPostModal(postId = null) {
         loadPosts();
         showNotification('הפוסט נשמר בהצלחה');
     });
+}
+
+function handlePostImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 1000000) {
+        showNotification('התמונה גדולה מדי. מקסימום 1MB');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('postImagePreview');
+        preview.innerHTML = `<img src="${e.target.result}" alt="תמונה">`;
+        document.getElementById('postImageData').value = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearPostImage() {
+    document.getElementById('postImagePreview').innerHTML = '<span>אין תמונה</span>';
+    document.getElementById('postImageData').value = '';
+}
+
+function formatText(type) {
+    const textarea = document.getElementById('postContent');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = textarea.value.substring(start, end);
+    let formattedText = '';
+
+    switch(type) {
+        case 'bold':
+            formattedText = `**${selectedText}**`;
+            break;
+        case 'italic':
+            formattedText = `*${selectedText}*`;
+            break;
+        case 'heading':
+            formattedText = `\n### ${selectedText}\n`;
+            break;
+        case 'list':
+            formattedText = `\n- ${selectedText}`;
+            break;
+        case 'link':
+            const url = prompt('הזן כתובת URL:');
+            if (url) {
+                formattedText = `[${selectedText || 'קישור'}](${url})`;
+            } else {
+                return;
+            }
+            break;
+    }
+
+    textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+    textarea.focus();
 }
 
 function editPost(postId) {
@@ -362,7 +510,6 @@ function deletePost(postId) {
 // ========================================
 function loadContactInfo() {
     const info = getContactInfo();
-
     document.getElementById('contactTitle').value = info.title || 'בואו נדבר על הפרויקט שלכם';
     document.getElementById('contactText').value = info.text || 'יש לכם רעיון? אשמח לשמוע ולעזור להפוך אותו למציאות.';
     document.getElementById('contactEmail').value = info.email || 'omer@example.com';
@@ -379,7 +526,7 @@ function saveContactInfo(data) {
 }
 
 // ========================================
-// Portfolio Management
+// Portfolio Management - Enhanced with Images
 // ========================================
 function loadPortfolio() {
     const portfolio = getPortfolio();
@@ -392,7 +539,10 @@ function loadPortfolio() {
 
     container.innerHTML = portfolio.map((project, index) => `
         <div class="admin-card">
-            <div class="admin-card-preview" style="background: ${project.color}"></div>
+            ${project.image ?
+                `<div class="admin-card-preview"><img src="${project.image}" alt="${project.title}"></div>` :
+                `<div class="admin-card-preview" style="background: ${project.color}"></div>`
+            }
             <div class="admin-card-content">
                 <h4>${project.title}</h4>
                 <p>${project.description}</p>
@@ -404,7 +554,6 @@ function loadPortfolio() {
         </div>
     `).join('');
 
-    // Add event listeners
     document.querySelectorAll('.edit-project').forEach(btn => {
         btn.addEventListener('click', () => editProject(parseInt(btn.dataset.index)));
     });
@@ -412,7 +561,6 @@ function loadPortfolio() {
         btn.addEventListener('click', () => deleteProject(parseInt(btn.dataset.index)));
     });
 
-    // Add project button
     document.getElementById('addProject').onclick = () => openProjectModal();
 }
 
@@ -420,12 +568,11 @@ function getPortfolio() {
     const portfolio = localStorage.getItem('portfolio');
     if (portfolio) return JSON.parse(portfolio);
 
-    // Default portfolio
     const defaultPortfolio = [
-        { title: 'פרויקט 1', description: 'אתר תדמית לעסק', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)' },
-        { title: 'פרויקט 2', description: 'כתיבת תוכן שיווקי', color: 'linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)' },
-        { title: 'פרויקט 3', description: 'בניית אתר מסחרי', color: 'linear-gradient(135deg, #C1121F 0%, #E63946 100%)' },
-        { title: 'פרויקט 4', description: 'מיתוג מלא לחברה', color: 'linear-gradient(135deg, #E63946 0%, #FF8FA3 100%)' }
+        { title: 'פרויקט 1', description: 'אתר תדמית לעסק', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)', image: '' },
+        { title: 'פרויקט 2', description: 'כתיבת תוכן שיווקי', color: 'linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)', image: '' },
+        { title: 'פרויקט 3', description: 'בניית אתר מסחרי', color: 'linear-gradient(135deg, #C1121F 0%, #E63946 100%)', image: '' },
+        { title: 'פרויקט 4', description: 'מיתוג מלא לחברה', color: 'linear-gradient(135deg, #E63946 0%, #FF8FA3 100%)', image: '' }
     ];
     localStorage.setItem('portfolio', JSON.stringify(defaultPortfolio));
     return defaultPortfolio;
@@ -437,7 +584,7 @@ function savePortfolio(portfolio) {
 
 function openProjectModal(index = null) {
     const portfolio = getPortfolio();
-    const project = index !== null ? portfolio[index] : { title: '', description: '', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)', link: '' };
+    const project = index !== null ? portfolio[index] : { title: '', description: '', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)', link: '', image: '' };
     const isEdit = index !== null;
 
     document.getElementById('modalTitle').textContent = isEdit ? 'עריכת פרויקט' : 'הוספת פרויקט';
@@ -452,11 +599,23 @@ function openProjectModal(index = null) {
                 <textarea name="description" rows="2" required>${project.description}</textarea>
             </div>
             <div class="form-group">
+                <label>תמונה</label>
+                <div class="image-upload-container">
+                    <div class="image-preview" id="projectImagePreview">
+                        ${project.image ? `<img src="${project.image}" alt="תמונה">` : '<span>אין תמונה</span>'}
+                    </div>
+                    <input type="file" id="projectImageFile" accept="image/*" onchange="handleProjectImageUpload(event)" style="display: none;">
+                    <input type="hidden" name="image" id="projectImageData" value="${project.image || ''}">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('projectImageFile').click()">העלה תמונה</button>
+                    ${project.image ? '<button type="button" class="btn btn-secondary" onclick="clearProjectImage()">הסר תמונה</button>' : ''}
+                </div>
+            </div>
+            <div class="form-group">
                 <label>קישור (אופציונלי)</label>
                 <input type="url" name="link" value="${project.link || ''}" placeholder="https://...">
             </div>
             <div class="form-group">
-                <label>צבע רקע</label>
+                <label>צבע רקע (אם אין תמונה)</label>
                 <select name="color">
                     <option value="linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)">אדום-ורוד</option>
                     <option value="linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)">ורוד בהיר</option>
@@ -478,7 +637,8 @@ function openProjectModal(index = null) {
             title: formData.get('title'),
             description: formData.get('description'),
             link: formData.get('link'),
-            color: formData.get('color')
+            color: formData.get('color'),
+            image: formData.get('image')
         };
 
         const portfolio = getPortfolio();
@@ -495,6 +655,29 @@ function openProjectModal(index = null) {
         loadPortfolio();
         showNotification('הפרויקט נשמר בהצלחה');
     });
+}
+
+function handleProjectImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 1000000) {
+        showNotification('התמונה גדולה מדי. מקסימום 1MB');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('projectImagePreview');
+        preview.innerHTML = `<img src="${e.target.result}" alt="תמונה">`;
+        document.getElementById('projectImageData').value = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearProjectImage() {
+    document.getElementById('projectImagePreview').innerHTML = '<span>אין תמונה</span>';
+    document.getElementById('projectImageData').value = '';
 }
 
 function editProject(index) {
@@ -515,6 +698,22 @@ function deleteProject(index) {
 // Forms Initialization
 // ========================================
 function initForms() {
+    // Settings form
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const settings = getSettings();
+
+        settings.logoType = formData.get('logoType');
+        settings.logoText = formData.get('logoText');
+        settings.emailjsPublicKey = formData.get('emailjsPublicKey');
+        settings.emailjsServiceId = formData.get('emailjsServiceId');
+        settings.emailjsTemplateId = formData.get('emailjsTemplateId');
+
+        saveSettings(settings);
+        showNotification('ההגדרות נשמרו בהצלחה');
+    });
+
     // Site content form
     document.getElementById('siteForm').addEventListener('submit', (e) => {
         e.preventDefault();

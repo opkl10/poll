@@ -1345,3 +1345,212 @@ section {
         padding: 30px 20px;
     }
 }
+
+/* ========================================
+   Enhanced Admin Features
+======================================== */
+
+/* Radio Group for Logo Type */
+.radio-group {
+    display: flex;
+    gap: 20px;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.radio-label input[type="radio"] {
+    width: auto;
+    margin: 0;
+}
+
+.radio-label span {
+    font-weight: 400;
+}
+
+/* Image Upload Container */
+.image-upload-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.image-preview {
+    width: 120px;
+    height: 80px;
+    border: 2px dashed #e5e7eb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-light);
+    overflow: hidden;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-preview span {
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+
+/* Form Hints */
+.form-hint {
+    font-size: 0.9rem;
+    color: var(--gray);
+    margin-bottom: 15px;
+}
+
+.form-hint a {
+    color: var(--primary);
+}
+
+/* Form Row (side by side) */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Editor Toolbar */
+.editor-toolbar {
+    display: flex;
+    gap: 5px;
+    padding: 10px;
+    background: var(--gray-light);
+    border: 2px solid #e5e7eb;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+}
+
+.editor-toolbar button {
+    width: 35px;
+    height: 35px;
+    border: none;
+    background: var(--white);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: var(--transition);
+}
+
+.editor-toolbar button:hover {
+    background: var(--primary-light);
+    color: var(--white);
+}
+
+.editor-toolbar + textarea {
+    border-radius: 0 0 10px 10px;
+    border-top: none;
+}
+
+/* Large Modal for Post Editor */
+.modal-large {
+    max-width: 800px;
+}
+
+/* Admin Card Preview with Image */
+.admin-card-preview {
+    width: 100px;
+    height: 70px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.admin-card-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Subtitle in Admin Cards */
+.admin-card-content .subtitle {
+    color: var(--gray);
+    font-size: 0.85rem;
+    margin-top: 3px;
+}
+
+/* Blog Card with Image */
+.blog-card-image {
+    height: 200px;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+}
+
+.blog-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Post Featured Image */
+.post-featured-image {
+    width: 100%;
+    max-height: 400px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.post-featured-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Post Subtitle */
+.post-subtitle {
+    font-size: 1.3rem;
+    color: var(--gray);
+    margin-bottom: 20px;
+    font-weight: 400;
+}
+
+/* Portfolio Item with Image */
+.portfolio-item {
+    position: relative;
+    height: 300px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.portfolio-item-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
+}
+
+.portfolio-item:hover .portfolio-item-bg {
+    transform: scale(1.1);
+}
+
+/* Logo as Image */
+.logo-image {
+    height: 40px;
+    width: auto;
+}
+
+.logo-image img {
+    height: 100%;
+    width: auto;
+}

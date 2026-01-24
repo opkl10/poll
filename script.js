@@ -114,6 +114,7 @@ function initScrollReveal() {
 // ========================================
 function initContactForm() {
     const form = document.getElementById('contactForm');
+    if (!form) return;
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -127,16 +128,61 @@ function initContactForm() {
         submitBtn.textContent = 'שולח...';
         submitBtn.disabled = true;
 
-        // Simulate form submission
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        // Check if EmailJS is configured
+        const settings = localStorage.getItem('siteSettings');
+        let emailSent = false;
+
+        if (settings) {
+            const config = JSON.parse(settings);
+            if (config.emailjsPublicKey && config.emailjsServiceId && config.emailjsTemplateId) {
+                try {
+                    // Load EmailJS if not loaded
+                    if (!window.emailjs) {
+                        await loadEmailJS();
+                    }
+
+                    emailjs.init(config.emailjsPublicKey);
+
+                    await emailjs.send(config.emailjsServiceId, config.emailjsTemplateId, {
+                        from_name: data.name,
+                        from_email: data.email,
+                        phone: data.phone || 'לא צוין',
+                        message: data.message
+                    });
+
+                    emailSent = true;
+                } catch (error) {
+                    console.error('EmailJS Error:', error);
+                }
+            }
+        }
 
         // Show success message
-        showNotification('ההודעה נשלחה בהצלחה! אחזור אליך בהקדם.', 'success');
+        if (emailSent) {
+            showNotification('ההודעה נשלחה בהצלחה! אחזור אליך בהקדם.', 'success');
+        } else {
+            showNotification('ההודעה התקבלה! (הגדר EmailJS בפאנל הניהול לקבלת מיילים)', 'success');
+        }
 
         // Reset form
         form.reset();
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
+    });
+}
+
+// Load EmailJS script dynamically
+function loadEmailJS() {
+    return new Promise((resolve, reject) => {
+        if (window.emailjs) {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
     });
 }
 
@@ -238,10 +284,28 @@ updateActiveNavLink();
 // Load Dynamic Content from localStorage
 // ========================================
 function loadDynamicContent() {
+    loadLogo();
     loadSiteContent();
     loadServicesContent();
     loadPortfolioContent();
     loadContactContent();
+}
+
+function loadLogo() {
+    const settings = localStorage.getItem('siteSettings');
+    if (!settings) return;
+
+    const data = JSON.parse(settings);
+    const logo = document.querySelector('.logo');
+    if (!logo) return;
+
+    if (data.logoType === 'image' && data.logoImage) {
+        logo.innerHTML = `<img src="${data.logoImage}" alt="לוגו" class="logo-img">`;
+        logo.classList.add('logo-image');
+    } else if (data.logoText) {
+        logo.textContent = data.logoText;
+        logo.classList.remove('logo-image');
+    }
 }
 
 function loadSiteContent() {
@@ -297,7 +361,11 @@ function loadPortfolioContent() {
 
     container.innerHTML = data.map(project => `
         <div class="portfolio-item" ${project.link ? `onclick="window.open('${project.link}', '_blank')"` : ''}>
-            <div class="portfolio-overlay" style="background: ${project.color}">
+            ${project.image ?
+                `<div class="portfolio-item-bg" style="background-image: url('${project.image}')"></div>` :
+                `<div class="portfolio-item-bg" style="background: ${project.color}"></div>`
+            }
+            <div class="portfolio-overlay">
                 <h3>${project.title}</h3>
                 <p>${project.description}</p>
             </div>
