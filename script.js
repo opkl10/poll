@@ -314,12 +314,53 @@ async function loadLogo() {
     if (!logo) return;
 
     if (data.logoType === 'image' && data.logoImage) {
-        logo.innerHTML = `<img src="${data.logoImage}" alt="לוגו" class="logo-img">`;
+        const scale = data.logoImageScale || 100;
+        logo.innerHTML = `<img src="${data.logoImage}" alt="לוגו" class="logo-img" style="transform: scale(${scale / 100})">`;
         logo.classList.add('logo-image');
     } else if (data.logoText) {
         logo.textContent = data.logoText;
         logo.classList.remove('logo-image');
+        if (data.logoTextSize) {
+            logo.style.fontSize = data.logoTextSize + 'px';
+        }
     }
+
+    // Apply custom colors
+    if (data.primaryColor || data.secondaryColor || data.darkColor) {
+        applyCustomColors(data);
+    }
+}
+
+function applyCustomColors(data) {
+    const root = document.documentElement;
+
+    if (data.primaryColor) {
+        root.style.setProperty('--primary', data.primaryColor);
+        // Calculate lighter version
+        root.style.setProperty('--primary-dark', adjustColor(data.primaryColor, -20));
+    }
+
+    if (data.secondaryColor) {
+        root.style.setProperty('--primary-light', data.secondaryColor);
+        root.style.setProperty('--accent', data.secondaryColor);
+    }
+
+    if (data.darkColor) {
+        root.style.setProperty('--dark', data.darkColor);
+    }
+
+    // Update gradient
+    if (data.primaryColor && data.secondaryColor) {
+        root.style.setProperty('--gradient', `linear-gradient(135deg, ${data.primaryColor} 0%, ${data.secondaryColor} 100%)`);
+    }
+}
+
+function adjustColor(color, amount) {
+    const hex = color.replace('#', '');
+    const r = Math.max(0, Math.min(255, parseInt(hex.substr(0, 2), 16) + amount));
+    const g = Math.max(0, Math.min(255, parseInt(hex.substr(2, 2), 16) + amount));
+    const b = Math.max(0, Math.min(255, parseInt(hex.substr(4, 2), 16) + amount));
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
 async function loadSiteContent() {

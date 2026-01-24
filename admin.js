@@ -102,6 +102,33 @@ async function loadSettings() {
     document.getElementById('navContactBtn').value = settings.navContactBtn || 'צור קשר';
     document.getElementById('pricingBtn').value = settings.pricingBtn || 'צור קשר';
     document.getElementById('contactSubmitBtn').value = settings.contactSubmitBtn || 'שליחה';
+
+    // Logo size settings
+    document.getElementById('logoTextSize').value = settings.logoTextSize || 24;
+    document.getElementById('logoTextSizeValue').textContent = (settings.logoTextSize || 24) + 'px';
+    document.getElementById('logoImageScale').value = settings.logoImageScale || 100;
+    document.getElementById('logoImageScaleValue').textContent = (settings.logoImageScale || 100) + '%';
+
+    // Color settings
+    document.getElementById('primaryColor').value = settings.primaryColor || '#E63946';
+    document.getElementById('secondaryColor').value = settings.secondaryColor || '#FF6B7A';
+    document.getElementById('darkColor').value = settings.darkColor || '#1A1A2E';
+}
+
+// Color selection from palette
+function selectColor(inputId, color) {
+    document.getElementById(inputId).value = color;
+}
+
+// Logo size preview updates
+function updateLogoSizePreview() {
+    const size = document.getElementById('logoTextSize').value;
+    document.getElementById('logoTextSizeValue').textContent = size + 'px';
+}
+
+function updateLogoScalePreview() {
+    const scale = document.getElementById('logoImageScale').value;
+    document.getElementById('logoImageScaleValue').textContent = scale + '%';
 }
 
 async function getSettings() {
@@ -1106,6 +1133,15 @@ function initForms() {
         settings.navContactBtn = formData.get('navContactBtn');
         settings.pricingBtn = formData.get('pricingBtn');
         settings.contactSubmitBtn = formData.get('contactSubmitBtn');
+
+        // Logo size settings
+        settings.logoTextSize = formData.get('logoTextSize');
+        settings.logoImageScale = formData.get('logoImageScale');
+
+        // Color settings
+        settings.primaryColor = formData.get('primaryColor');
+        settings.secondaryColor = formData.get('secondaryColor');
+        settings.darkColor = formData.get('darkColor');
 
         await saveSettings(settings);
         showNotification('ההגדרות נשמרו בהצלחה');
