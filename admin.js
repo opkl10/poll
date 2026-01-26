@@ -1,8 +1,8 @@
 // ========================================
-// Admin Panel JavaScript - Enhanced Version
+// Admin Panel JavaScript - Enhanced Version with Firebase
 // ========================================
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Check authentication
     if (!requireAdmin()) {
         return;
@@ -11,16 +11,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Display user info
     displayUserInfo();
 
+    // Initialize Firebase
+    if (typeof initFirebase === 'function') {
+        initFirebase();
+    }
+
     // Initialize admin panel
     initTabs();
-    loadSettings();
-    loadSiteContent();
-    loadServices();
-    loadPosts();
-    loadContactInfo();
-    loadPortfolio();
-    loadPricing();
-    loadTestimonials();
+    await loadSettings();
+    await loadSiteContent();
+    await loadServices();
+    await loadPosts();
+    await loadContactInfo();
+    await loadPortfolio();
+    await loadPricing();
+    await loadTestimonials();
     initForms();
     initModal();
 });
@@ -70,8 +75,8 @@ function initTabs() {
 // ========================================
 // Settings Management
 // ========================================
-function loadSettings() {
-    const settings = getSettings();
+async function loadSettings() {
+    const settings = await getSettings();
 
     // Logo type
     if (settings.logoType === 'image') {
@@ -90,15 +95,56 @@ function loadSettings() {
     document.getElementById('emailjsPublicKey').value = settings.emailjsPublicKey || '';
     document.getElementById('emailjsServiceId').value = settings.emailjsServiceId || '';
     document.getElementById('emailjsTemplateId').value = settings.emailjsTemplateId || '';
+
+    // Button settings
+    document.getElementById('heroPrimaryBtn').value = settings.heroPrimaryBtn || 'בואו נדבר';
+    document.getElementById('heroSecondaryBtn').value = settings.heroSecondaryBtn || 'לתיק העבודות';
+    document.getElementById('navContactBtn').value = settings.navContactBtn || 'צור קשר';
+    document.getElementById('pricingBtn').value = settings.pricingBtn || 'צור קשר';
+    document.getElementById('contactSubmitBtn').value = settings.contactSubmitBtn || 'שליחה';
+
+    // Logo size settings
+    document.getElementById('logoTextSize').value = settings.logoTextSize || 24;
+    document.getElementById('logoTextSizeValue').textContent = (settings.logoTextSize || 24) + 'px';
+    document.getElementById('logoImageScale').value = settings.logoImageScale || 100;
+    document.getElementById('logoImageScaleValue').textContent = (settings.logoImageScale || 100) + '%';
+
+    // Color settings
+    document.getElementById('primaryColor').value = settings.primaryColor || '#E63946';
+    document.getElementById('secondaryColor').value = settings.secondaryColor || '#FF6B7A';
+    document.getElementById('darkColor').value = settings.darkColor || '#1A1A2E';
 }
 
-function getSettings() {
+// Color selection from palette
+function selectColor(inputId, color) {
+    document.getElementById(inputId).value = color;
+}
+
+// Logo size preview updates
+function updateLogoSizePreview() {
+    const size = document.getElementById('logoTextSize').value;
+    document.getElementById('logoTextSizeValue').textContent = size + 'px';
+}
+
+function updateLogoScalePreview() {
+    const scale = document.getElementById('logoImageScale').value;
+    document.getElementById('logoImageScaleValue').textContent = scale + '%';
+}
+
+async function getSettings() {
+    if (typeof loadData === 'function') {
+        return await loadData('siteSettings', {});
+    }
     const settings = localStorage.getItem('siteSettings');
     return settings ? JSON.parse(settings) : {};
 }
 
-function saveSettings(data) {
-    localStorage.setItem('siteSettings', JSON.stringify(data));
+async function saveSettingsData(data) {
+    if (typeof saveData === 'function') {
+        await saveData('siteSettings', data);
+    } else {
+        localStorage.setItem('siteSettings', JSON.stringify(data));
+    }
 }
 
 function toggleLogoType() {
@@ -140,8 +186,8 @@ function handleLogoUpload(event) {
 // ========================================
 // Site Content Management
 // ========================================
-function loadSiteContent() {
-    const content = getSiteContent();
+async function loadSiteContent() {
+    const content = await getSiteContent();
     document.getElementById('heroTitle1').value = content.heroTitle1 || 'כתיבת תוכן ובניית אתרים';
     document.getElementById('heroTitle2').value = content.heroTitle2 || 'שמביאים תוצאות';
     document.getElementById('heroText').value = content.heroText || '';
@@ -150,21 +196,31 @@ function loadSiteContent() {
     document.getElementById('aboutP3').value = content.aboutP3 || '';
 }
 
-function getSiteContent() {
+async function getSiteContent() {
+    if (typeof loadData === 'function') {
+        return await loadData('siteContent', {});
+    }
     const content = localStorage.getItem('siteContent');
     return content ? JSON.parse(content) : {};
 }
 
-function saveSiteContent(data) {
-    localStorage.setItem('siteContent', JSON.stringify(data));
+async function saveSiteContentData(data) {
+    if (typeof saveData === 'function') {
+        await saveData('siteContent', data);
+    } else {
+        localStorage.setItem('siteContent', JSON.stringify(data));
+    }
 }
 
 // ========================================
 // Services Management
 // ========================================
-function loadServices() {
-    const services = getServices();
+async function loadServices() {
+    const services = await getServices();
     const container = document.getElementById('servicesList');
+
+    // Always set up the add button click handler
+    document.getElementById('addService').onclick = () => openServiceModal();
 
     if (services.length === 0) {
         container.innerHTML = '<p class="empty-message">אין שירותים. לחץ על "הוסף שירות" להוספת שירות חדש.</p>';
@@ -191,30 +247,39 @@ function loadServices() {
     document.querySelectorAll('.delete-service').forEach(btn => {
         btn.addEventListener('click', () => deleteService(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addService').onclick = () => openServiceModal();
 }
 
-function getServices() {
-    const services = localStorage.getItem('services');
-    if (services) return JSON.parse(services);
-
+async function getServices() {
     const defaultServices = [
         { icon: '✍️', title: 'כתיבת תוכן', description: 'תוכן שיווקי, מאמרים לבלוג, תוכן לאתרים ורשתות חברתיות.' },
         { icon: '💻', title: 'בניית אתרים', description: 'אתרים מותאמים אישית, מהירים ורספונסיביים.' },
         { icon: '🎨', title: 'עיצוב ומיתוג', description: 'זהות ויזואלית שתגרום לעסק שלכם לבלוט.' },
         { icon: '📈', title: 'אופטימיזציה לחיפוש', description: 'תוכן ואתרים מותאמים למנועי חיפוש.' }
     ];
+
+    if (typeof loadData === 'function') {
+        const data = await loadData('services', null);
+        if (data) return data;
+        await saveData('services', defaultServices);
+        return defaultServices;
+    }
+
+    const services = localStorage.getItem('services');
+    if (services) return JSON.parse(services);
     localStorage.setItem('services', JSON.stringify(defaultServices));
     return defaultServices;
 }
 
-function saveServices(services) {
-    localStorage.setItem('services', JSON.stringify(services));
+async function saveServicesData(services) {
+    if (typeof saveData === 'function') {
+        await saveData('services', services);
+    } else {
+        localStorage.setItem('services', JSON.stringify(services));
+    }
 }
 
-function openServiceModal(index = null) {
-    const services = getServices();
+async function openServiceModal(index = null) {
+    const services = await getServices();
     const service = index !== null ? services[index] : { icon: '', title: '', description: '' };
     const isEdit = index !== null;
 
@@ -240,7 +305,7 @@ function openServiceModal(index = null) {
 
     openModal();
 
-    document.getElementById('serviceForm').addEventListener('submit', (e) => {
+    document.getElementById('serviceForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const newService = {
@@ -249,7 +314,7 @@ function openServiceModal(index = null) {
             description: formData.get('description')
         };
 
-        const services = getServices();
+        const services = await getServices();
         const idx = formData.get('index');
 
         if (idx !== '') {
@@ -258,9 +323,9 @@ function openServiceModal(index = null) {
             services.push(newService);
         }
 
-        saveServices(services);
+        await saveServices(services);
         closeModal();
-        loadServices();
+        await loadServices();
         showNotification('השירות נשמר בהצלחה');
     });
 }
@@ -269,12 +334,12 @@ function editService(index) {
     openServiceModal(index);
 }
 
-function deleteService(index) {
+async function deleteService(index) {
     if (confirm('האם למחוק את השירות?')) {
-        const services = getServices();
+        const services = await getServices();
         services.splice(index, 1);
-        saveServices(services);
-        loadServices();
+        await saveServices(services);
+        await loadServices();
         showNotification('השירות נמחק');
     }
 }
@@ -282,9 +347,12 @@ function deleteService(index) {
 // ========================================
 // Blog Posts Management - Enhanced
 // ========================================
-function loadPosts() {
-    const posts = getPosts();
+async function loadPosts() {
+    const posts = await getPosts();
     const container = document.getElementById('postsList');
+
+    // Always set up the add button click handler
+    document.getElementById('addPost').onclick = () => openPostModal();
 
     if (posts.length === 0) {
         container.innerHTML = '<p class="empty-message">אין פוסטים. לחץ על "פוסט חדש" להוספת פוסט.</p>';
@@ -314,21 +382,26 @@ function loadPosts() {
     document.querySelectorAll('.delete-post').forEach(btn => {
         btn.addEventListener('click', () => deletePost(btn.dataset.id));
     });
-
-    document.getElementById('addPost').onclick = () => openPostModal();
 }
 
-function getPosts() {
+async function getPosts() {
+    if (typeof loadData === 'function') {
+        return await loadData('blogPosts', []);
+    }
     const posts = localStorage.getItem('blogPosts');
     return posts ? JSON.parse(posts) : [];
 }
 
-function savePosts(posts) {
-    localStorage.setItem('blogPosts', JSON.stringify(posts));
+async function savePostsData(posts) {
+    if (typeof saveData === 'function') {
+        await saveData('blogPosts', posts);
+    } else {
+        localStorage.setItem('blogPosts', JSON.stringify(posts));
+    }
 }
 
-function openPostModal(postId = null) {
-    const posts = getPosts();
+async function openPostModal(postId = null) {
+    const posts = await getPosts();
     const post = postId ? posts.find(p => p.id === postId) : {
         id: Date.now().toString(),
         title: '',
@@ -405,7 +478,7 @@ function openPostModal(postId = null) {
 
     openModal();
 
-    document.getElementById('postForm').addEventListener('submit', (e) => {
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const newPost = {
@@ -420,7 +493,7 @@ function openPostModal(postId = null) {
             image: formData.get('image')
         };
 
-        const posts = getPosts();
+        const posts = await getPosts();
         const existingIndex = posts.findIndex(p => p.id === newPost.id);
 
         if (existingIndex >= 0) {
@@ -429,9 +502,9 @@ function openPostModal(postId = null) {
             posts.push(newPost);
         }
 
-        savePosts(posts);
+        await savePosts(posts);
         closeModal();
-        loadPosts();
+        await loadPosts();
         showNotification('הפוסט נשמר בהצלחה');
     });
 }
@@ -497,12 +570,12 @@ function editPost(postId) {
     openPostModal(postId);
 }
 
-function deletePost(postId) {
+async function deletePost(postId) {
     if (confirm('האם למחוק את הפוסט?')) {
-        const posts = getPosts();
+        const posts = await getPosts();
         const filtered = posts.filter(p => p.id !== postId);
-        savePosts(filtered);
-        loadPosts();
+        await savePosts(filtered);
+        await loadPosts();
         showNotification('הפוסט נמחק');
     }
 }
@@ -510,29 +583,39 @@ function deletePost(postId) {
 // ========================================
 // Contact Info Management
 // ========================================
-function loadContactInfo() {
-    const info = getContactInfo();
+async function loadContactInfo() {
+    const info = await getContactInfo();
     document.getElementById('contactTitle').value = info.title || 'בואו נדבר על הפרויקט שלכם';
     document.getElementById('contactText').value = info.text || 'יש לכם רעיון? אשמח לשמוע ולעזור להפוך אותו למציאות.';
     document.getElementById('contactEmail').value = info.email || 'omer@example.com';
     document.getElementById('contactPhone').value = info.phone || '050-0000000';
 }
 
-function getContactInfo() {
+async function getContactInfo() {
+    if (typeof loadData === 'function') {
+        return await loadData('contactInfo', {});
+    }
     const info = localStorage.getItem('contactInfo');
     return info ? JSON.parse(info) : {};
 }
 
-function saveContactInfo(data) {
-    localStorage.setItem('contactInfo', JSON.stringify(data));
+async function saveContactInfoData(data) {
+    if (typeof saveData === 'function') {
+        await saveData('contactInfo', data);
+    } else {
+        localStorage.setItem('contactInfo', JSON.stringify(data));
+    }
 }
 
 // ========================================
 // Portfolio Management - Enhanced with Images
 // ========================================
-function loadPortfolio() {
-    const portfolio = getPortfolio();
+async function loadPortfolio() {
+    const portfolio = await getPortfolio();
     const container = document.getElementById('portfolioList');
+
+    // Always set up the add button click handler
+    document.getElementById('addProject').onclick = () => openProjectModal();
 
     if (portfolio.length === 0) {
         container.innerHTML = '<p class="empty-message">אין פרויקטים. לחץ על "הוסף פרויקט" להוספת פרויקט חדש.</p>';
@@ -562,30 +645,39 @@ function loadPortfolio() {
     document.querySelectorAll('.delete-project').forEach(btn => {
         btn.addEventListener('click', () => deleteProject(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addProject').onclick = () => openProjectModal();
 }
 
-function getPortfolio() {
-    const portfolio = localStorage.getItem('portfolio');
-    if (portfolio) return JSON.parse(portfolio);
-
+async function getPortfolio() {
     const defaultPortfolio = [
         { title: 'פרויקט 1', description: 'אתר תדמית לעסק', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)', image: '' },
         { title: 'פרויקט 2', description: 'כתיבת תוכן שיווקי', color: 'linear-gradient(135deg, #FF6B7A 0%, #FF8FA3 100%)', image: '' },
         { title: 'פרויקט 3', description: 'בניית אתר מסחרי', color: 'linear-gradient(135deg, #C1121F 0%, #E63946 100%)', image: '' },
         { title: 'פרויקט 4', description: 'מיתוג מלא לחברה', color: 'linear-gradient(135deg, #E63946 0%, #FF8FA3 100%)', image: '' }
     ];
+
+    if (typeof loadData === 'function') {
+        const data = await loadData('portfolio', null);
+        if (data) return data;
+        await saveData('portfolio', defaultPortfolio);
+        return defaultPortfolio;
+    }
+
+    const portfolio = localStorage.getItem('portfolio');
+    if (portfolio) return JSON.parse(portfolio);
     localStorage.setItem('portfolio', JSON.stringify(defaultPortfolio));
     return defaultPortfolio;
 }
 
-function savePortfolio(portfolio) {
-    localStorage.setItem('portfolio', JSON.stringify(portfolio));
+async function savePortfolioData(portfolio) {
+    if (typeof saveData === 'function') {
+        await saveData('portfolio', portfolio);
+    } else {
+        localStorage.setItem('portfolio', JSON.stringify(portfolio));
+    }
 }
 
-function openProjectModal(index = null) {
-    const portfolio = getPortfolio();
+async function openProjectModal(index = null) {
+    const portfolio = await getPortfolio();
     const project = index !== null ? portfolio[index] : { title: '', description: '', color: 'linear-gradient(135deg, #E63946 0%, #FF6B7A 100%)', link: '', image: '' };
     const isEdit = index !== null;
 
@@ -632,7 +724,7 @@ function openProjectModal(index = null) {
 
     openModal();
 
-    document.getElementById('projectForm').addEventListener('submit', (e) => {
+    document.getElementById('projectForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const newProject = {
@@ -643,7 +735,7 @@ function openProjectModal(index = null) {
             image: formData.get('image')
         };
 
-        const portfolio = getPortfolio();
+        const portfolio = await getPortfolio();
         const idx = formData.get('index');
 
         if (idx !== '') {
@@ -652,9 +744,9 @@ function openProjectModal(index = null) {
             portfolio.push(newProject);
         }
 
-        savePortfolio(portfolio);
+        await savePortfolio(portfolio);
         closeModal();
-        loadPortfolio();
+        await loadPortfolio();
         showNotification('הפרויקט נשמר בהצלחה');
     });
 }
@@ -686,12 +778,12 @@ function editProject(index) {
     openProjectModal(index);
 }
 
-function deleteProject(index) {
+async function deleteProject(index) {
     if (confirm('האם למחוק את הפרויקט?')) {
-        const portfolio = getPortfolio();
+        const portfolio = await getPortfolio();
         portfolio.splice(index, 1);
-        savePortfolio(portfolio);
-        loadPortfolio();
+        await savePortfolio(portfolio);
+        await loadPortfolio();
         showNotification('הפרויקט נמחק');
     }
 }
@@ -699,11 +791,15 @@ function deleteProject(index) {
 // ========================================
 // Pricing Management
 // ========================================
-function loadPricing() {
-    const pricing = getPricing();
+async function loadPricing() {
+    const pricing = await getPricing();
     const container = document.getElementById('pricingList');
 
     if (!container) return;
+
+    // Always set up the add button click handler
+    const addBtn = document.getElementById('addPricing');
+    if (addBtn) addBtn.onclick = () => openPricingModal();
 
     if (pricing.length === 0) {
         container.innerHTML = '<p class="empty-message">אין חבילות. לחץ על "הוסף חבילה" להוספת חבילה חדשה.</p>';
@@ -733,14 +829,9 @@ function loadPricing() {
     document.querySelectorAll('.delete-pricing').forEach(btn => {
         btn.addEventListener('click', () => deletePricing(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addPricing').onclick = () => openPricingModal();
 }
 
-function getPricing() {
-    const pricing = localStorage.getItem('pricing');
-    if (pricing) return JSON.parse(pricing);
-
+async function getPricing() {
     const defaultPricing = [
         {
             title: 'חבילה בסיסית',
@@ -761,16 +852,30 @@ function getPricing() {
             featured: false
         }
     ];
+
+    if (typeof loadData === 'function') {
+        const data = await loadData('pricing', null);
+        if (data) return data;
+        await saveData('pricing', defaultPricing);
+        return defaultPricing;
+    }
+
+    const pricing = localStorage.getItem('pricing');
+    if (pricing) return JSON.parse(pricing);
     localStorage.setItem('pricing', JSON.stringify(defaultPricing));
     return defaultPricing;
 }
 
-function savePricing(pricing) {
-    localStorage.setItem('pricing', JSON.stringify(pricing));
+async function savePricingData(pricing) {
+    if (typeof saveData === 'function') {
+        await saveData('pricing', pricing);
+    } else {
+        localStorage.setItem('pricing', JSON.stringify(pricing));
+    }
 }
 
-function openPricingModal(index = null) {
-    const pricing = getPricing();
+async function openPricingModal(index = null) {
+    const pricing = await getPricing();
     const item = index !== null ? pricing[index] : { title: '', price: '', features: [], featured: false };
     const isEdit = index !== null;
 
@@ -802,7 +907,7 @@ function openPricingModal(index = null) {
 
     openModal();
 
-    document.getElementById('pricingForm').addEventListener('submit', (e) => {
+    document.getElementById('pricingForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const featuresText = formData.get('features');
@@ -813,7 +918,7 @@ function openPricingModal(index = null) {
             featured: formData.get('featured') === 'on'
         };
 
-        const pricing = getPricing();
+        const pricing = await getPricing();
         const idx = formData.get('index');
 
         if (idx !== '') {
@@ -822,9 +927,9 @@ function openPricingModal(index = null) {
             pricing.push(newItem);
         }
 
-        savePricing(pricing);
+        await savePricing(pricing);
         closeModal();
-        loadPricing();
+        await loadPricing();
         showNotification('החבילה נשמרה בהצלחה');
     });
 }
@@ -833,12 +938,12 @@ function editPricing(index) {
     openPricingModal(index);
 }
 
-function deletePricing(index) {
+async function deletePricing(index) {
     if (confirm('האם למחוק את החבילה?')) {
-        const pricing = getPricing();
+        const pricing = await getPricing();
         pricing.splice(index, 1);
-        savePricing(pricing);
-        loadPricing();
+        await savePricing(pricing);
+        await loadPricing();
         showNotification('החבילה נמחקה');
     }
 }
@@ -846,11 +951,15 @@ function deletePricing(index) {
 // ========================================
 // Testimonials Management
 // ========================================
-function loadTestimonials() {
-    const testimonials = getTestimonials();
+async function loadTestimonials() {
+    const testimonials = await getTestimonials();
     const container = document.getElementById('testimonialsList');
 
     if (!container) return;
+
+    // Always set up the add button click handler
+    const addBtn = document.getElementById('addTestimonial');
+    if (addBtn) addBtn.onclick = () => openTestimonialModal();
 
     if (testimonials.length === 0) {
         container.innerHTML = '<p class="empty-message">אין עדויות. לחץ על "הוסף עדות" להוספת עדות חדשה.</p>';
@@ -880,14 +989,9 @@ function loadTestimonials() {
     document.querySelectorAll('.delete-testimonial').forEach(btn => {
         btn.addEventListener('click', () => deleteTestimonial(parseInt(btn.dataset.index)));
     });
-
-    document.getElementById('addTestimonial').onclick = () => openTestimonialModal();
 }
 
-function getTestimonials() {
-    const testimonials = localStorage.getItem('testimonials');
-    if (testimonials) return JSON.parse(testimonials);
-
+async function getTestimonials() {
     const defaultTestimonials = [
         {
             name: 'ישראל ישראלי',
@@ -908,16 +1012,30 @@ function getTestimonials() {
             rating: 5
         }
     ];
+
+    if (typeof loadData === 'function') {
+        const data = await loadData('testimonials', null);
+        if (data) return data;
+        await saveData('testimonials', defaultTestimonials);
+        return defaultTestimonials;
+    }
+
+    const testimonials = localStorage.getItem('testimonials');
+    if (testimonials) return JSON.parse(testimonials);
     localStorage.setItem('testimonials', JSON.stringify(defaultTestimonials));
     return defaultTestimonials;
 }
 
-function saveTestimonials(testimonials) {
-    localStorage.setItem('testimonials', JSON.stringify(testimonials));
+async function saveTestimonialsData(testimonials) {
+    if (typeof saveData === 'function') {
+        await saveData('testimonials', testimonials);
+    } else {
+        localStorage.setItem('testimonials', JSON.stringify(testimonials));
+    }
 }
 
-function openTestimonialModal(index = null) {
-    const testimonials = getTestimonials();
+async function openTestimonialModal(index = null) {
+    const testimonials = await getTestimonials();
     const item = index !== null ? testimonials[index] : { name: '', role: '', content: '', rating: 5 };
     const isEdit = index !== null;
 
@@ -953,7 +1071,7 @@ function openTestimonialModal(index = null) {
 
     openModal();
 
-    document.getElementById('testimonialForm').addEventListener('submit', (e) => {
+    document.getElementById('testimonialForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const newItem = {
@@ -963,7 +1081,7 @@ function openTestimonialModal(index = null) {
             rating: parseInt(formData.get('rating'))
         };
 
-        const testimonials = getTestimonials();
+        const testimonials = await getTestimonials();
         const idx = formData.get('index');
 
         if (idx !== '') {
@@ -972,9 +1090,9 @@ function openTestimonialModal(index = null) {
             testimonials.push(newItem);
         }
 
-        saveTestimonials(testimonials);
+        await saveTestimonials(testimonials);
         closeModal();
-        loadTestimonials();
+        await loadTestimonials();
         showNotification('העדות נשמרה בהצלחה');
     });
 }
@@ -983,12 +1101,12 @@ function editTestimonial(index) {
     openTestimonialModal(index);
 }
 
-function deleteTestimonial(index) {
+async function deleteTestimonial(index) {
     if (confirm('האם למחוק את העדות?')) {
-        const testimonials = getTestimonials();
+        const testimonials = await getTestimonials();
         testimonials.splice(index, 1);
-        saveTestimonials(testimonials);
-        loadTestimonials();
+        await saveTestimonials(testimonials);
+        await loadTestimonials();
         showNotification('העדות נמחקה');
     }
 }
@@ -998,10 +1116,10 @@ function deleteTestimonial(index) {
 // ========================================
 function initForms() {
     // Settings form
-    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
-        const settings = getSettings();
+        const settings = await getSettings();
 
         settings.logoType = formData.get('logoType');
         settings.logoText = formData.get('logoText');
@@ -1009,12 +1127,28 @@ function initForms() {
         settings.emailjsServiceId = formData.get('emailjsServiceId');
         settings.emailjsTemplateId = formData.get('emailjsTemplateId');
 
-        saveSettings(settings);
+        // Button settings
+        settings.heroPrimaryBtn = formData.get('heroPrimaryBtn');
+        settings.heroSecondaryBtn = formData.get('heroSecondaryBtn');
+        settings.navContactBtn = formData.get('navContactBtn');
+        settings.pricingBtn = formData.get('pricingBtn');
+        settings.contactSubmitBtn = formData.get('contactSubmitBtn');
+
+        // Logo size settings
+        settings.logoTextSize = formData.get('logoTextSize');
+        settings.logoImageScale = formData.get('logoImageScale');
+
+        // Color settings
+        settings.primaryColor = formData.get('primaryColor');
+        settings.secondaryColor = formData.get('secondaryColor');
+        settings.darkColor = formData.get('darkColor');
+
+        await saveSettings(settings);
         showNotification('ההגדרות נשמרו בהצלחה');
     });
 
     // Site content form
-    document.getElementById('siteForm').addEventListener('submit', (e) => {
+    document.getElementById('siteForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const content = {
@@ -1025,12 +1159,12 @@ function initForms() {
             aboutP2: formData.get('aboutP2'),
             aboutP3: formData.get('aboutP3')
         };
-        saveSiteContent(content);
+        await saveSiteContent(content);
         showNotification('תוכן האתר נשמר בהצלחה');
     });
 
     // Contact info form
-    document.getElementById('contactInfoForm').addEventListener('submit', (e) => {
+    document.getElementById('contactInfoForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
         const info = {
@@ -1039,7 +1173,7 @@ function initForms() {
             email: formData.get('contactEmail'),
             phone: formData.get('contactPhone')
         };
-        saveContactInfo(info);
+        await saveContactInfo(info);
         showNotification('פרטי הקשר נשמרו בהצלחה');
     });
 }
@@ -1091,3 +1225,15 @@ function formatDate(dateString) {
         day: 'numeric'
     });
 }
+
+// ========================================
+// Wrapper Functions for Firebase compatibility
+// ========================================
+function saveSettings(data) { saveSettingsData(data); }
+function saveSiteContent(data) { saveSiteContentData(data); }
+function saveServices(data) { saveServicesData(data); }
+function savePosts(data) { savePostsData(data); }
+function saveContactInfo(data) { saveContactInfoData(data); }
+function savePortfolio(data) { savePortfolioData(data); }
+function savePricing(data) { savePricingData(data); }
+function saveTestimonials(data) { saveTestimonialsData(data); }

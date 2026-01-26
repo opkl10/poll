@@ -1,17 +1,22 @@
 // ========================================
-// Blog JavaScript - Enhanced Version
+// Blog JavaScript - Enhanced Version with Firebase
 // ========================================
 
-document.addEventListener('DOMContentLoaded', () => {
-    loadBlogPosts();
+document.addEventListener('DOMContentLoaded', async () => {
+    // Initialize Firebase if available
+    if (typeof initFirebase === 'function') {
+        initFirebase();
+    }
+
+    await loadBlogPosts();
     initBlogNavigation();
 });
 
 // ========================================
 // Load Blog Posts
 // ========================================
-function loadBlogPosts() {
-    const posts = getPostsFromStorage();
+async function loadBlogPosts() {
+    const posts = await getPostsFromStorage();
     const blogGrid = document.getElementById('blogGrid');
     const noPosts = document.getElementById('noPosts');
 
@@ -70,8 +75,8 @@ function loadBlogPosts() {
 // ========================================
 // Show Single Post
 // ========================================
-function showSinglePost(postId) {
-    const posts = getPostsFromStorage();
+async function showSinglePost(postId) {
+    const posts = await getPostsFromStorage();
     const post = posts.find(p => p.id === postId);
 
     if (!post) return;
@@ -127,16 +132,23 @@ function initBlogNavigation() {
 // ========================================
 // Helper Functions
 // ========================================
-function getPostsFromStorage() {
-    const posts = localStorage.getItem('blogPosts');
-    if (posts) {
-        return JSON.parse(posts);
+async function getPostsFromStorage() {
+    let posts;
+    if (typeof loadData === 'function') {
+        posts = await loadData('blogPosts', null);
+    } else {
+        const localPosts = localStorage.getItem('blogPosts');
+        posts = localPosts ? JSON.parse(localPosts) : null;
+    }
+
+    if (posts && posts.length > 0) {
+        return posts;
     }
     // Return default posts if none exist
-    return getDefaultPosts();
+    return await getDefaultPosts();
 }
 
-function getDefaultPosts() {
+async function getDefaultPosts() {
     const defaultPosts = [
         {
             id: '1',
@@ -188,7 +200,11 @@ function getDefaultPosts() {
     ];
 
     // Save default posts
-    localStorage.setItem('blogPosts', JSON.stringify(defaultPosts));
+    if (typeof saveData === 'function') {
+        await saveData('blogPosts', defaultPosts);
+    } else {
+        localStorage.setItem('blogPosts', JSON.stringify(defaultPosts));
+    }
     return defaultPosts;
 }
 

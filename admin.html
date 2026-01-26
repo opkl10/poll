@@ -68,6 +68,11 @@
                         <div class="form-group" id="logoTextGroup">
                             <label>טקסט הלוגו</label>
                             <input type="text" name="logoText" id="logoText" value="עומר אוקון">
+                            <label style="margin-top: 15px;">גודל טקסט (פיקסלים)</label>
+                            <div class="size-input-group">
+                                <input type="range" name="logoTextSize" id="logoTextSize" min="16" max="48" value="24" oninput="updateLogoSizePreview()">
+                                <span id="logoTextSizeValue">24px</span>
+                            </div>
                         </div>
                         <div class="form-group" id="logoImageGroup" style="display: none;">
                             <label>תמונת לוגו</label>
@@ -77,6 +82,69 @@
                                 </div>
                                 <input type="file" id="logoFile" accept="image/*" onchange="handleLogoUpload(event)" style="display: none;">
                                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('logoFile').click()">העלה תמונה</button>
+                            </div>
+                            <label style="margin-top: 15px;">גודל תמונה (סקאלה)</label>
+                            <div class="size-input-group">
+                                <input type="range" name="logoImageScale" id="logoImageScale" min="50" max="150" value="100" oninput="updateLogoScalePreview()">
+                                <span id="logoImageScaleValue">100%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>צבעי האתר</h3>
+                        <p class="form-hint">בחר צבעים מהפלטה או לחץ על הצבע לבחירה חופשית</p>
+
+                        <div class="form-group">
+                            <label>צבע ראשי</label>
+                            <div class="color-picker-group">
+                                <input type="color" name="primaryColor" id="primaryColor" value="#E63946">
+                                <div class="color-palette" id="primaryPalette">
+                                    <span class="color-swatch" style="background: #E63946" onclick="selectColor('primaryColor', '#E63946')"></span>
+                                    <span class="color-swatch" style="background: #FF6B6B" onclick="selectColor('primaryColor', '#FF6B6B')"></span>
+                                    <span class="color-swatch" style="background: #4ECDC4" onclick="selectColor('primaryColor', '#4ECDC4')"></span>
+                                    <span class="color-swatch" style="background: #45B7D1" onclick="selectColor('primaryColor', '#45B7D1')"></span>
+                                    <span class="color-swatch" style="background: #96CEB4" onclick="selectColor('primaryColor', '#96CEB4')"></span>
+                                    <span class="color-swatch" style="background: #FFEAA7" onclick="selectColor('primaryColor', '#FFEAA7')"></span>
+                                    <span class="color-swatch" style="background: #DDA0DD" onclick="selectColor('primaryColor', '#DDA0DD')"></span>
+                                    <span class="color-swatch" style="background: #FF8C00" onclick="selectColor('primaryColor', '#FF8C00')"></span>
+                                    <span class="color-swatch" style="background: #6C5CE7" onclick="selectColor('primaryColor', '#6C5CE7')"></span>
+                                    <span class="color-swatch" style="background: #00B894" onclick="selectColor('primaryColor', '#00B894')"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>צבע משני</label>
+                            <div class="color-picker-group">
+                                <input type="color" name="secondaryColor" id="secondaryColor" value="#FF6B7A">
+                                <div class="color-palette" id="secondaryPalette">
+                                    <span class="color-swatch" style="background: #FF6B7A" onclick="selectColor('secondaryColor', '#FF6B7A')"></span>
+                                    <span class="color-swatch" style="background: #FF8FA3" onclick="selectColor('secondaryColor', '#FF8FA3')"></span>
+                                    <span class="color-swatch" style="background: #74B9FF" onclick="selectColor('secondaryColor', '#74B9FF')"></span>
+                                    <span class="color-swatch" style="background: #81ECEC" onclick="selectColor('secondaryColor', '#81ECEC')"></span>
+                                    <span class="color-swatch" style="background: #55EFC4" onclick="selectColor('secondaryColor', '#55EFC4')"></span>
+                                    <span class="color-swatch" style="background: #FDCB6E" onclick="selectColor('secondaryColor', '#FDCB6E')"></span>
+                                    <span class="color-swatch" style="background: #E056FD" onclick="selectColor('secondaryColor', '#E056FD')"></span>
+                                    <span class="color-swatch" style="background: #F39C12" onclick="selectColor('secondaryColor', '#F39C12')"></span>
+                                    <span class="color-swatch" style="background: #A29BFE" onclick="selectColor('secondaryColor', '#A29BFE')"></span>
+                                    <span class="color-swatch" style="background: #00CEC9" onclick="selectColor('secondaryColor', '#00CEC9')"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>צבע כהה (טקסט)</label>
+                            <div class="color-picker-group">
+                                <input type="color" name="darkColor" id="darkColor" value="#1A1A2E">
+                                <div class="color-palette" id="darkPalette">
+                                    <span class="color-swatch" style="background: #1A1A2E" onclick="selectColor('darkColor', '#1A1A2E')"></span>
+                                    <span class="color-swatch" style="background: #2D3436" onclick="selectColor('darkColor', '#2D3436')"></span>
+                                    <span class="color-swatch" style="background: #34495E" onclick="selectColor('darkColor', '#34495E')"></span>
+                                    <span class="color-swatch" style="background: #2C3E50" onclick="selectColor('darkColor', '#2C3E50')"></span>
+                                    <span class="color-swatch" style="background: #1E272E" onclick="selectColor('darkColor', '#1E272E')"></span>
+                                    <span class="color-swatch" style="background: #353B48" onclick="selectColor('darkColor', '#353B48')"></span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -95,6 +163,41 @@
                         <div class="form-group">
                             <label>Template ID</label>
                             <input type="text" name="emailjsTemplateId" id="emailjsTemplateId" placeholder="לדוגמה: template_xxx">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>עריכת כפתורים</h3>
+                        <p class="form-hint">ערוך את הטקסט של הכפתורים באתר</p>
+
+                        <h4 class="form-subtitle">כפתורי Hero (דף הבית)</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>כפתור ראשי</label>
+                                <input type="text" name="heroPrimaryBtn" id="heroPrimaryBtn" placeholder="בואו נדבר">
+                            </div>
+                            <div class="form-group">
+                                <label>כפתור משני</label>
+                                <input type="text" name="heroSecondaryBtn" id="heroSecondaryBtn" placeholder="לתיק העבודות">
+                            </div>
+                        </div>
+
+                        <h4 class="form-subtitle">כפתור ניווט</h4>
+                        <div class="form-group">
+                            <label>כפתור צור קשר בתפריט</label>
+                            <input type="text" name="navContactBtn" id="navContactBtn" placeholder="צור קשר">
+                        </div>
+
+                        <h4 class="form-subtitle">כפתורי מחירון</h4>
+                        <div class="form-group">
+                            <label>טקסט כפתור בחבילות</label>
+                            <input type="text" name="pricingBtn" id="pricingBtn" placeholder="צור קשר">
+                        </div>
+
+                        <h4 class="form-subtitle">כפתור טופס יצירת קשר</h4>
+                        <div class="form-group">
+                            <label>כפתור שליחה</label>
+                            <input type="text" name="contactSubmitBtn" id="contactSubmitBtn" placeholder="שליחה">
                         </div>
                     </div>
 
@@ -240,6 +343,10 @@
     <div class="admin-notification" id="notification">
         <span id="notificationText"></span>
     </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
 
     <script src="auth.js"></script>
     <script src="admin.js"></script>
