@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// מודל משתמש/סטודנט
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  syllabi        Syllabus[]
+  articles       Article[]
+  degreePrograms DegreeProgram[]
+}
+
+// מודל סילבוס
+model Syllabus {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  content     String   // תוכן הסילבוס שחולץ מה-PDF
+  fileName    String
+  filePath    String?
+  topics      String   // JSON array של נושאים שזוהו
+  keywords    String   // JSON array של מילות מפתח
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  articles  SyllabusArticle[]
+  studyPlan StudyPlan?
+
+  degreeProgramId String?
+  degreeProgram   DegreeProgram? @relation(fields: [degreeProgramId], references: [id])
+}
+
+// מודל מאמר
+model Article {
+  id          String   @id @default(uuid())
+  title       String
+  authors     String   // JSON array של מחברים
+  abstract    String?
+  url         String
+  doi         String?
+  source      String   // מקור המאמר (Semantic Scholar, CrossRef, manual)
+  publishedAt DateTime?
+  keywords    String?  // JSON array של מילות מפתח
+  isManual    Boolean  @default(false) // האם נוסף ידנית
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  syllabi  SyllabusArticle[]
+  studyPlanItems StudyPlanItem[]
+}
+
+// טבלת קישור בין סילבוס למאמרים
+model SyllabusArticle {
+  id          String   @id @default(uuid())
+  relevance   Float    @default(0) // ציון רלוונטיות 0-1
+  matchedTopics String  // JSON array של נושאים תואמים
+  createdAt   DateTime @default(now())
+
+  syllabusId String
+  syllabus   Syllabus @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([syllabusId, articleId])
+}
+
+// מודל תוכנית לימודים
+model StudyPlan {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  weeksDuration Int    @default(12) // משך בשבועות
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  syllabusId String   @unique
+  syllabus   Syllabus @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+
+  items      StudyPlanItem[]
+}
+
+// פריט בתוכנית לימודים
+model StudyPlanItem {
+  id          String   @id @default(uuid())
+  weekNumber  Int
+  title       String
+  description String?
+  order       Int      @default(0)
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  studyPlanId String
+  studyPlan   StudyPlan @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+
+  articleId   String?
+  article     Article?  @relation(fields: [articleId], references: [id])
+}
+
+// מודל תוכנית תואר
+model DegreeProgram {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  field       String   // תחום הלימוד (מדעי המחשב, ביולוגיה וכו')
+  level       String   // רמה (תואר ראשון, שני, שלישי)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  syllabi  Syllabus[]
+}
